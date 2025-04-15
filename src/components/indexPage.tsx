@@ -1,0 +1,75 @@
+import { motion } from "framer-motion";
+import Image from "next/image";
+import { useDelayedVisibility } from "@/hooks/useVisibility";
+export default function IndexPage({ onNext }: { onNext: () => void }) {
+  const isVisible = useDelayedVisibility(300);
+  return (
+    <div className="min-h-screen bg-daiet-cream p-8">
+      <div className="max-w-4xl mx-auto mt-24">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="text-left"
+        >
+          <h1 className="text-8xl font-playfair text-daiet-dark">We&apos;re</h1>
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="grid grid-cols-1 md:grid-cols-2 gap-8"
+        >
+          <div className="relative">
+            <Image
+              src="/index-1.webp"
+              alt="DAIET App Interface"
+              width={600}
+              height={400}
+              className="rounded-2xl shadow-lg"
+            />
+          </div>
+          <div className="flex items-center">
+            <h2 className="text-[150px] text-daiet-orange">Daiet</h2>
+          </div>
+        </motion.div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <motion.div
+            className="text-right"
+            initial={{ opacity: 0, x: 20 }}
+            animate={isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+          >
+            <h3 className="text-6xl  text-daiet-dark">Your</h3>
+            <h3 className="text-6xl italic text-daiet-dark">personal</h3>
+            <h3 className="text-6xl text-daiet-green">Diet App.</h3>
+          </motion.div>
+
+          <motion.div
+            className="relative"
+            initial={{ opacity: 0, x: -20 }}
+            animate={isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -20 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+          >
+            <Image
+              src="/index-2.webp"
+              alt="Person using DAIET"
+              width={600}
+              height={400}
+              className="rounded-2xl shadow-lg"
+            />
+          </motion.div>
+        </div>
+        <motion.button
+          className="bg-daiet-green hover:bg-daiet-orange transition-colors duration-300 mx-auto block mt-12 text-white px-10 py-3 rounded-full cursor-pointer font-bold text-xl"
+          onClick={onNext}
+          initial={{ opacity: 0, y: 20 }}
+          animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+        >
+          Next
+        </motion.button>
+      </div>
+    </div>
+  );
+}

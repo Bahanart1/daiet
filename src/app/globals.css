@@ -6,7 +6,7 @@
   --color-daiet-dark: #333333;
   --color-daiet-light: #8E9BAE;
 }
-
 body {
   background-color: var(--color-daiet-cream);
+  color: var(--color-daiet-dark);
 }
