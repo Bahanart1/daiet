@@ -53,7 +53,7 @@ export default function Home() {
   };
 
   return (
-    <div className="w-screen h-screen overflow-hidden relative bg-black text-white">
+    <div className="w-screen h-screen overflow-x-hidden relative bg-black text-white">
       <AnimatePresence mode="sync" custom={direction}>
         <motion.div
           key={page}
@@ -69,7 +69,7 @@ export default function Home() {
         </motion.div>
       </AnimatePresence>
       <motion.div
-        className="absolute bottom-8 left-1/2 transform -translate-x-1/2 md:flex space-x-4 z-10 hidden"
+        className="fixed bottom-8 left-1/2 transform -translate-x-1/2 md:flex space-x-4 z-10 hidden"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.8, ease: "easeInOut" }}

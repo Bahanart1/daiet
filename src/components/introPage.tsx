@@ -66,77 +66,129 @@ export default function IntroPage({
   ];
   return (
     <div className="w-full h-full flex flex-col items-center justify-center bg-daiet-cream">
-      <motion.button
-        onClick={onBack}
-        className="fixed top-[50%] left-4 bg-daiet-orange text-white px-4 py-2 rounded-md"
-        initial={{ opacity: 0, y: 20 }}
-        animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-      >
-        <ChevronLeft className="w-6 h-6" />
-      </motion.button>
-      <div className="relative w-6xl h-[70%] bg-[#fdf5ec] overflow-hidden">
-        {cards.map((card, i) => (
-          <motion.div
-            key={i}
-            className={`absolute ${card.style} flex flex-col items-center  px-24 py-4`}
-            initial={{
-              opacity: 0,
-              y: i % 2 === 0 ? 50 : -50,
-              scale: 0.8,
-            }}
-            animate={
-              isVisible
-                ? {
-                    opacity: 1,
-                    y: 0,
-                    scale: 1,
-                  }
-                : {
-                    opacity: 0,
-                    y: i % 2 === 0 ? 50 : -50,
-                    scale: 0.8,
-                  }
-            }
-            transition={{
-              duration: 0.6,
-              delay: i * 0.1,
-              ease: [0.2, 0.65, 0.3, 0.9],
-            }}
-          >
-            <Image
-              src={card.img}
-              alt={card.label}
-              width={500}
-              height={500}
-              className="w-46 h-full rounded-xl object-cover shadow-md hover:scale-105 transition-all duration-300"
-            />
-            <span
-              className={`mt-1 text-sm flex gap-2 bg-white/90 px-4 py-2 relative top-[-25] rounded-full shadow-lg text-gray-700 ${
-                i % 2 === 0 ? "left-[-100]" : "right-[-100]"
+      <div className="md:relative  md:mt-0 w-full md:w-6xl h-[70%] bg-daiet-cream overflow-hidden">
+        <div className="md:hidden grid grid-cols-2 gap-4 px-6  mt-16">
+          {cards.map((card, i) => (
+            <motion.div
+              key={i}
+              className={`flex flex-col items-center ${i > 5 ? "hidden" : ""} ${
+                i % 2 === 1 ? "mt-5" : "mb-5"
+              }`}
+              initial={{
+                opacity: 0,
+                y: 50,
+                scale: 0.8,
+              }}
+              animate={
+                isVisible
+                  ? {
+                      opacity: 1,
+                      y: 0,
+                      scale: 1,
+                    }
+                  : {
+                      opacity: 0,
+                      y: 50,
+                      scale: 0.8,
+                    }
               }
-              ${i % 3 === 1 ? "top-[-200]" : ""}`}
+              transition={{
+                duration: 0.6,
+                delay: i * 0.1,
+                ease: [0.2, 0.65, 0.3, 0.9],
+              }}
             >
-              {card.badge} {card.label}
-            </span>
-          </motion.div>
-        ))}
-        <div className="absolute top-[45%] left-[50%] -translate-x-1/2 -translate-y-1/2 text-center">
-          <h1 className="text-6xl font-serif text-daiet-dark">
+              <Image
+                src={card.img}
+                alt={card.label}
+                width={500}
+                height={500}
+                className="w-24 h-full rounded-xl object-cover shadow-md hover:scale-105 transition-all duration-300"
+              />
+              <div>
+                <span className="mt-1 text-[10px] flex gap-2 bg-white/90 px-4 py-2 relative top-[-25] rounded-full shadow-lg text-gray-700">
+                  {card.badge} {card.label}
+                </span>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+        <div className="hidden md:block">
+          {cards.map((card, i) => (
+            <motion.div
+              key={i}
+              className={`absolute ${card.style} flex flex-col items-center px-24 py-4`}
+              initial={{
+                opacity: 0,
+                y: i % 2 === 0 ? 50 : -50,
+                scale: 0.8,
+              }}
+              animate={
+                isVisible
+                  ? {
+                      opacity: 1,
+                      y: 0,
+                      scale: 1,
+                    }
+                  : {
+                      opacity: 0,
+                      y: i % 2 === 0 ? 50 : -50,
+                      scale: 0.8,
+                    }
+              }
+              transition={{
+                duration: 0.6,
+                delay: i * 0.1,
+                ease: [0.2, 0.65, 0.3, 0.9],
+              }}
+            >
+              <Image
+                src={card.img}
+                alt={card.label}
+                width={500}
+                height={500}
+                className="w-46 h-full rounded-xl object-cover shadow-md hover:scale-105 transition-all duration-300"
+              />
+              <div>
+                <span
+                  className={`mt-1 text-sm flex gap-2 bg-white/90 px-4 py-2 relative top-[-25] rounded-full shadow-lg text-gray-700 ${
+                    i % 2 === 0 ? "left-[-100]" : "right-[-100]"
+                  }
+                ${i % 3 === 1 ? "top-[-200]" : ""}`}
+                >
+                  {card.badge} {card.label}
+                </span>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+        <div className="absolute top-[10%] md:top-[45%] left-[50%] -translate-x-1/2 -translate-y-1/2 text-center">
+          <h1 className="text-4xl md:text-6xl font-serif text-daiet-dark">
             Not Diet <br /> it&apos;s{" "}
             <span className="text-daiet-orange">DAIET</span>
           </h1>
         </div>
       </div>
-      <motion.button
-        className="bg-daiet-green hover:bg-daiet-orange transition-colors duration-300 mx-auto block text-white px-10 py-3 rounded-full cursor-pointer font-bold text-xl"
-        onClick={onNext}
-        initial={{ opacity: 0, y: 20 }}
-        animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-      >
-        Next
-      </motion.button>
+      <div className="flex gap-4">
+        <motion.button
+          onClick={onBack}
+          className="bg-daiet-orange hover:bg-daiet-orange/70 transition-colors duration-300 mt-10 mx-auto block text-white px-5 py-3 rounded-full cursor-pointer font-bold text-xl"
+          initial={{ opacity: 0, y: 20 }}
+          animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </motion.button>
+        <motion.button
+          className="bg-daiet-green hover:bg-daiet-orange transition-colors duration-300 mt-10 mx-auto block text-white md:px-10 px-7 md:py-3 py-2 rounded-full cursor-pointer font-bold md:text-xl text-lg"
+          onClick={onNext}
+          initial={{ opacity: 0, y: 20 }}
+          animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+        >
+          Next
+        </motion.button>
+      </div>
     </div>
   );
 }

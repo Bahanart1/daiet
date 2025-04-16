@@ -4,21 +4,23 @@ import { useDelayedVisibility } from "@/hooks/useVisibility";
 export default function IndexPage({ onNext }: { onNext: () => void }) {
   const isVisible = useDelayedVisibility(300);
   return (
-    <div className="min-h-screen bg-daiet-cream p-8 font-serif">
-      <div className="max-w-4xl mx-auto mt-24">
+    <div className="min-h-screen bg-daiet-cream p-8 flex flex-col font-serif">
+      <div className="max-w-4xl mx-auto md:mt-24 my-auto">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="text-left"
         >
-          <h1 className="text-8xl font-playfair text-daiet-dark">We&apos;re</h1>
+          <h1 className="text-4xl sm:text-5xl md:text-8xl font-playfair text-daiet-dark">
+            We&apos;re
+          </h1>
         </motion.div>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="grid grid-cols-1 md:grid-cols-2 gap-8"
+          className="grid grid-cols-2 md:grid-cols-2 gap-8"
         >
           <div className="relative">
             <Image
@@ -30,22 +32,30 @@ export default function IndexPage({ onNext }: { onNext: () => void }) {
             />
           </div>
           <div className="flex items-center">
-            <h2 className="text-[150px] text-daiet-orange">Daiet</h2>
+            <h2 className="text-5xl sm:text-6xl md:text-[150px] text-daiet-orange">
+              Daiet
+            </h2>
           </div>
         </motion.div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        <div className="grid grid-cols-2 md:grid-cols-2 gap-8 items-center">
           <motion.div
             className="text-right"
             initial={{ opacity: 0, x: 20 }}
             animate={isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
           >
-            <h3 className="text-6xl  text-daiet-dark">Your</h3>
-            <h3 className="text-6xl italic text-daiet-dark">personal</h3>
-            <h3 className="text-6xl mt-2 font-sans font-bold text-daiet-orange">
+            <div className="flex md:flex-col gap-2 text-center md:text-right">
+              <h3 className="text-xl sm:text-3xl md:text-6xl text-daiet-dark">
+                Your
+              </h3>
+              <h3 className="text-xl sm:text-3xl md:text-6xl italic text-daiet-dark">
+                personal
+              </h3>
+            </div>
+            <h3 className="text-2xl sm:text-4xl md:text-6xl mt-1 md:mt-2 font-sans text-center md:text-right font-bold text-daiet-orange">
               Daiet App.
             </h3>
-            <h5 className="text-daiet-dark text-right mr-5">
+            <h5 className="text-xs sm:text-base md:text-2xl text-daiet-dark text-center md:text-right md:mr-5">
               AI-powered daily companion
             </h5>
           </motion.div>
@@ -66,7 +76,7 @@ export default function IndexPage({ onNext }: { onNext: () => void }) {
           </motion.div>
         </div>
         <motion.button
-          className="bg-daiet-green hover:bg-daiet-orange transition-colors duration-300 mx-auto block mt-28 text-white px-10 py-3 rounded-full cursor-pointer font-bold text-xl font-sans"
+          className="bg-daiet-green hover:bg-daiet-orange transition-colors duration-300 mx-auto block mt-20 md:mt- text-white px-6 sm:px-8 md:px-10 py-2 sm:py-3 rounded-full cursor-pointer font-bold text-base sm:text-lg md:text-xl font-sans"
           onClick={onNext}
           initial={{ opacity: 0, y: 20 }}
           animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
