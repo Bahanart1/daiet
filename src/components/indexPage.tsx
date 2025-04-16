@@ -4,7 +4,7 @@ import { useDelayedVisibility } from "@/hooks/useVisibility";
 export default function IndexPage({ onNext }: { onNext: () => void }) {
   const isVisible = useDelayedVisibility(300);
   return (
-    <div className="min-h-screen bg-daiet-cream p-8">
+    <div className="min-h-screen bg-daiet-cream p-8 font-serif">
       <div className="max-w-4xl mx-auto mt-24">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -42,7 +42,12 @@ export default function IndexPage({ onNext }: { onNext: () => void }) {
           >
             <h3 className="text-6xl  text-daiet-dark">Your</h3>
             <h3 className="text-6xl italic text-daiet-dark">personal</h3>
-            <h3 className="text-6xl text-daiet-green">Diet App.</h3>
+            <h3 className="text-6xl mt-2 font-sans font-bold text-daiet-orange">
+              Daiet App.
+            </h3>
+            <h5 className="text-daiet-dark text-right mr-5">
+              AI-powered daily companion
+            </h5>
           </motion.div>
 
           <motion.div
@@ -61,7 +66,7 @@ export default function IndexPage({ onNext }: { onNext: () => void }) {
           </motion.div>
         </div>
         <motion.button
-          className="bg-daiet-green hover:bg-daiet-orange transition-colors duration-300 mx-auto block mt-12 text-white px-10 py-3 rounded-full cursor-pointer font-bold text-xl"
+          className="bg-daiet-green hover:bg-daiet-orange transition-colors duration-300 mx-auto block mt-28 text-white px-10 py-3 rounded-full cursor-pointer font-bold text-xl font-sans"
           onClick={onNext}
           initial={{ opacity: 0, y: 20 }}
           animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}

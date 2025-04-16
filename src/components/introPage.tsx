@@ -19,7 +19,7 @@ export default function IntroPage({
   onBack: () => void;
   onNext: () => void;
 }) {
-  const isVisible = useDelayedVisibility(0);
+  const isVisible = useDelayedVisibility(300);
   const cards = [
     {
       label: "Track your mood",
@@ -66,12 +66,15 @@ export default function IntroPage({
   ];
   return (
     <div className="w-full h-full flex flex-col items-center justify-center bg-daiet-cream">
-      <button
+      <motion.button
         onClick={onBack}
         className="fixed top-[50%] left-4 bg-daiet-orange text-white px-4 py-2 rounded-md"
+        initial={{ opacity: 0, y: 20 }}
+        animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
       >
         <ChevronLeft className="w-6 h-6" />
-      </button>
+      </motion.button>
       <div className="relative w-6xl h-[70%] bg-[#fdf5ec] overflow-hidden">
         {cards.map((card, i) => (
           <motion.div
@@ -109,7 +112,7 @@ export default function IntroPage({
               className="w-46 h-full rounded-xl object-cover shadow-md hover:scale-105 transition-all duration-300"
             />
             <span
-              className={`mt-1 text-sm flex gap-2 bg-white/90 px-4 py-2 relative top-[-25] rounded-full shadow text-gray-700 ${
+              className={`mt-1 text-sm flex gap-2 bg-white/90 px-4 py-2 relative top-[-25] rounded-full shadow-lg text-gray-700 ${
                 i % 2 === 0 ? "left-[-100]" : "right-[-100]"
               }
               ${i % 3 === 1 ? "top-[-200]" : ""}`}
@@ -126,7 +129,7 @@ export default function IntroPage({
         </div>
       </div>
       <motion.button
-        className="bg-daiet-green hover:bg-daiet-orange transition-colors duration-300 mx-auto block mt-12 text-white px-10 py-3 rounded-full cursor-pointer font-bold text-xl"
+        className="bg-daiet-green hover:bg-daiet-orange transition-colors duration-300 mx-auto block text-white px-10 py-3 rounded-full cursor-pointer font-bold text-xl"
         onClick={onNext}
         initial={{ opacity: 0, y: 20 }}
         animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}

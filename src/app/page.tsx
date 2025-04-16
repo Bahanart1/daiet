@@ -3,6 +3,7 @@ import IndexPage from "@/components/indexPage";
 import IntroPage from "@/components/introPage";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import LogPage from "@/components/logPage";
 
 export default function Home() {
   const [page, setPage] = useState(0);
@@ -14,18 +15,29 @@ export default function Home() {
   }, []);
 
   const handleNext = () => {
-    setDirection(1);
-    setPage(1);
+    if (page === 0) {
+      setDirection(1);
+      setPage(1);
+    } else if (page === 1) {
+      setDirection(1);
+      setPage(2);
+    }
   };
 
   const handleBack = () => {
-    setDirection(-1);
-    setPage(0);
+    if (page === 1) {
+      setDirection(-1);
+      setPage(0);
+    } else if (page === 2) {
+      setDirection(-1);
+      setPage(1);
+    }
   };
 
   const pages = [
     <IndexPage key="index" onNext={handleNext} />,
     <IntroPage key="intro" onBack={handleBack} onNext={handleNext} />,
+    <LogPage key="log" onBack={handleBack} />,
   ];
 
   const variants = {
