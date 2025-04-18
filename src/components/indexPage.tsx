@@ -5,14 +5,14 @@ export default function IndexPage({ onNext }: { onNext: () => void }) {
   const isVisible = useDelayedVisibility(300);
   return (
     <div className="min-h-screen bg-daiet-cream p-8 flex flex-col font-serif">
-      <div className="max-w-4xl mx-auto md:mt-24 my-auto">
+      <div className="max-w-lg lg:max-w-2xl xl:max-w-3xl mx-auto xl:mt-24 my-auto">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="text-left"
         >
-          <h1 className="text-4xl sm:text-5xl md:text-8xl font-playfair text-daiet-dark">
+          <h1 className="text-4xl sm:text-5xl md:text-5xl xl:text-7xl font-playfair text-daiet-dark">
             We&apos;re
           </h1>
         </motion.div>
@@ -32,7 +32,7 @@ export default function IndexPage({ onNext }: { onNext: () => void }) {
             />
           </div>
           <div className="flex items-center">
-            <h2 className="text-5xl sm:text-6xl md:text-[150px] text-daiet-orange">
+            <h2 className="text-5xl sm:text-6xl md:text-8xl xl:text-[150px] text-daiet-orange">
               Daiet
             </h2>
           </div>
@@ -44,18 +44,18 @@ export default function IndexPage({ onNext }: { onNext: () => void }) {
             animate={isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
           >
-            <div className="flex md:flex-col gap-2 text-center md:text-right">
-              <h3 className="text-xl sm:text-3xl md:text-6xl text-daiet-dark">
+            <div className="flex xl:flex-col gap-2 text-center justify-center md:text-right">
+              <h3 className="text-xl sm:text-3xl md:text-5xl xl:text-6xl text-daiet-dark">
                 Your
               </h3>
-              <h3 className="text-xl sm:text-3xl md:text-6xl italic text-daiet-dark">
+              <h3 className="text-xl sm:text-3xl md:text-5xl xl:text-6xl italic text-daiet-dark sm:mr-5">
                 personal
               </h3>
             </div>
-            <h3 className="text-2xl sm:text-4xl md:text-6xl mt-1 md:mt-2 font-sans text-center md:text-right font-bold text-daiet-orange">
+            <h3 className="text-2xl sm:text-4xl md:text-5xl xl:text-6xl mt-1 md:mt-2 font-sans text-center md:text-right font-bold text-daiet-orange">
               Daiet App.
             </h3>
-            <h5 className="text-xs sm:text-base md:text-2xl text-daiet-dark text-center md:text-right md:mr-5">
+            <h5 className="text-xs sm:text-base md:text-lg xl:text-xl text-daiet-dark text-center md:text-right">
               AI-powered daily companion
             </h5>
           </motion.div>

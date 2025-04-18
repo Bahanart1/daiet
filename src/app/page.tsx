@@ -4,6 +4,7 @@ import IntroPage from "@/components/introPage";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import LogPage from "@/components/logPage";
+import { app } from "@/lib/firestore";
 
 export default function Home() {
   const [page, setPage] = useState(0);
@@ -52,6 +53,7 @@ export default function Home() {
     }),
   };
 
+  console.log("🔥 Firebase connected:", app.name);
   return (
     <div className="w-screen h-screen overflow-x-hidden relative bg-black text-white">
       <AnimatePresence mode="sync" custom={direction}>
