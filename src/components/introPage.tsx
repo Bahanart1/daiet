@@ -24,48 +24,62 @@ export default function IntroPage({
     {
       label: "Track your mood",
       img: "/second-1.webp",
-      badge: <Smile className="w-5 h-5 text-yellow-500" />,
+      badge: (
+        <Smile className="w-3 h-3 md:w-4 md:h-4 lg:w-6 lg:h-6  text-yellow-500" />
+      ),
       style: "top-18 left-8",
     },
     {
       label: "Stay hydrated",
       img: "/second-2.webp",
-      badge: <Droplet className="w-5 h-5 text-blue-300" />,
+      badge: (
+        <Droplet className="w-3 h-3 md:w-4 md:h-4 lg:w-6 lg:h-6  text-blue-300" />
+      ),
       style: "top-0 left-[30%]",
     },
     {
       label: "Let AI guide your plate",
       img: "/second-3.webp",
-      badge: <Brain className="w-5 h-5 text-green-300" />,
+      badge: (
+        <Brain className="w-3 h-3 md:w-4 md:h-4 lg:w-6 lg:h-6  text-green-300" />
+      ),
       style: "top-[-30] right-10",
     },
     {
       label: "Plan your meals",
       img: "/second-4.webp",
-      badge: <Calendar className="w-5 h-5 text-red-300" />,
+      badge: (
+        <Calendar className="w-3 h-3 md:w-4 md:h-4 lg:w-6 lg:h-6  text-red-300" />
+      ),
       style: "top-[33%] right-2",
     },
     {
       label: "Journal your health",
       img: "/second-5.webp",
-      badge: <BookOpen className="w-5 h-5 text-purple-300" />,
+      badge: (
+        <BookOpen className="w-3 h-3 md:w-4 md:h-4 lg:w-6 lg:h-6  text-purple-300" />
+      ),
       style: "bottom-[-50] right-34",
     },
     {
       label: "Feel supported",
       img: "/second-6.webp",
-      badge: <Bell className="w-5 h-5 text-pink-300" />,
+      badge: (
+        <Bell className="w-3 h-3 md:w-4 md:h-4 lg:w-6 lg:h-6  text-pink-300" />
+      ),
       style: "bottom-5 left-[26%]",
     },
     {
       label: "See your progress",
       img: "/second-7.webp",
-      badge: <BarChart2 className="w-5 h-5 text-orange-300" />,
+      badge: (
+        <BarChart2 className="w-3 h-3 md:w-4 md:h-4 lg:w-6 lg:h-6  text-orange-300" />
+      ),
       style: "bottom-10 left-8",
     },
   ];
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center bg-daiet-cream">
+    <div className="w-full h-full  flex flex-col items-center justify-center bg-daiet-cream">
       <div className="md:relative  md:mt-0 w-full md:w-3xl xl:w-7xl h-[70%] bg-daiet-cream overflow-hidden">
         <div className="2xl:hidden hidden md:grid grid-cols-3 gap-4 xl:py-12">
           {cards.map((card, i) => (
@@ -104,7 +118,7 @@ export default function IntroPage({
                 className="w-24 md:w-38 h-full rounded-xl object-cover shadow-md hover:scale-105 transition-all duration-300"
               />
               <div>
-                <span className="mt-1 text-[10px] flex gap-2 bg-white/90 px-4 py-2 relative top-[-25] rounded-full shadow-lg text-gray-700">
+                <span className="mt-1 text-sm flex items-center justify-center gap-2 bg-white/90 px-4 py-2 relative top-[-25] rounded-full shadow-lg text-gray-700">
                   {card.badge} {card.label}
                 </span>
               </div>
@@ -154,14 +168,14 @@ export default function IntroPage({
                 className="w-24 md:w-38 h-full rounded-xl object-cover shadow-md hover:scale-105 transition-all duration-300"
               />
               <div>
-                <span className="mt-1 text-[10px] flex gap-2 bg-white/90 px-4 py-2 relative top-[-25] rounded-full shadow-lg text-gray-700">
+                <span className="mt-1 text-sm flex items-center justify-center gap-2 bg-white/90 px-4 py-2 relative top-[-25] rounded-full shadow-lg text-gray-700">
                   {card.badge} {card.label}
                 </span>
               </div>
             </motion.div>
           ))}
         </div>
-        <div className="md:hidden grid grid-cols-2 md:grid-cols-3 gap-4 xl:gap-12 px-6  mt-16">
+        <div className="md:hidden grid grid-cols-2 md:grid-cols-3  xl:gap-12 px-6  mt-16">
           {cards.map((card, i) => (
             <motion.div
               key={i}
@@ -200,7 +214,7 @@ export default function IntroPage({
                 className="w-24 md:w-38 h-full rounded-xl object-cover shadow-md hover:scale-105 transition-all duration-300"
               />
               <div>
-                <span className="mt-1 text-[10px] flex gap-2 bg-white/90 px-4 py-2 relative top-[-25] rounded-full shadow-lg text-gray-700">
+                <span className="mt-1 text-[8px] flex items-center justify-center gap-2 bg-white/90 px-4 py-2 relative top-[-25] rounded-full shadow-lg text-gray-700">
                   {card.badge} {card.label}
                 </span>
               </div>

@@ -20,15 +20,15 @@ export default function IndexPage({ onNext }: { onNext: () => void }) {
           initial={{ opacity: 0, y: 20 }}
           animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="grid grid-cols-2 md:grid-cols-2 gap-8"
+          className="grid grid-cols-2 md:grid-cols-2"
         >
           <div className="relative">
             <Image
-              src="/index-1.webp"
+              src="/logo-notext.webp"
               alt="DAIET App Interface"
-              width={600}
-              height={400}
-              className="rounded-2xl shadow-lg"
+              width={1024}
+              height={1024}
+              className="rounded-2xl  aspect-[3/2] object-cover"
             />
           </div>
           <div className="flex items-center">
