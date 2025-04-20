@@ -28,6 +28,7 @@ export default function IndexPage({ onNext }: { onNext: () => void }) {
               alt="DAIET App Interface"
               width={1024}
               height={1024}
+              priority
               className="rounded-2xl  aspect-[3/2] object-cover"
             />
           </div>

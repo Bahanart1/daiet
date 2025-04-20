@@ -1,8 +1,9 @@
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,updateProfile,signOut } from "firebase/auth";
-import { getAuth } from "firebase/auth";
-import { doc, setDoc,serverTimestamp,FieldValue } from "firebase/firestore";
-import { db, auth } from "@/lib/firestore";
-
+import("firebase/auth");
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, updateProfile, signOut } from "firebase/auth";
+import { doc, setDoc, serverTimestamp, FieldValue } from "firebase/firestore";
+import { db, auth } from "@/lib/firebase";
+import { getIdToken } from "firebase/auth";
+import Cookies from "js-cookie";
 
 interface UserData {
   email: string;
@@ -11,16 +12,21 @@ interface UserData {
 }
 export const registerUser = async (email: string, password: string, name: string): Promise<{ success: boolean; error?: string }> => {
   try {
-    const auth = getAuth();
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
     const userData: UserData = {
       email: email,
       createdAt: serverTimestamp(),
       name: name,
-      
     };
     await updateProfile(user, { displayName: name });
+    const token = await getIdToken(user);
+    Cookies.set("authToken", token, { 
+      expires: 7, // 7 days
+      path: "/",
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax"
+    });
     await setDoc(doc(db, "users", user.uid), userData);
     return { success: true };
   } catch (error: unknown) {
@@ -37,9 +43,15 @@ export const registerUser = async (email: string, password: string, name: string
 };
 export const loginUser = async (email: string, password: string): Promise<{ success: boolean; error?: string; user?: { displayName: string | null } }> => {
   try {
-    const auth = getAuth();
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
+    const token = await getIdToken(user);
+    Cookies.set("authToken", token, { 
+      expires: 7, // 7 days
+      path: "/",
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax"
+    });
     return { success: true, user: { displayName: user.displayName } };
   } catch (error: unknown) {
     let errorMessage = "An error occurred during login";
@@ -57,22 +69,36 @@ export const loginWithGoogle = async () => {
   const provider = new GoogleAuthProvider();
 
   try {
-    const result = await signInWithPopup(auth, provider);
-    const user = result.user;
-    const userRef = doc(db, "users", user.uid);
-    await setDoc(userRef, {
+    const userCredential = await signInWithPopup(auth, provider);
+    const user = userCredential.user;
+    const token = await getIdToken(user);
+
+    Cookies.set("authToken", token, {
+      expires: 7, // 7 days
+      path: "/",
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax"
+    });
+
+    await setDoc(doc(db, "users", user.uid), {
       email: user.email,
       name: user.displayName,
       photoURL: user.photoURL,
-      createdAt: serverTimestamp(),
+      createdAt: serverTimestamp()
     }, { merge: true });
-    return { success: true, user };
-  } catch (error: unknown) {
-    console.error("Google login error:", error instanceof Error ? error.message : String(error));
-    return { success: false, error: error instanceof Error ? error.message : "An unknown error occurred" };
+
+    return { success: true, user: { displayName: user.displayName } };
+  } catch (error) {
+    let errorMessage = "Google login failed";
+    if (error instanceof Error) {
+      console.error("Google login error:", error.message);
+      errorMessage = error.message;
+    }
+    return { success: false, error: errorMessage };
   }
 };
 export const logoutUser = async () => {
-  const auth = getAuth();
   await signOut(auth);
+  Cookies.remove("authToken");
+  window.location.href = "/login";
 };

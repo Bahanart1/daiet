@@ -115,6 +115,7 @@ export default function IntroPage({
                 alt={card.label}
                 width={500}
                 height={500}
+                priority
                 className="w-24 md:w-38 h-full rounded-xl object-cover shadow-md hover:scale-105 transition-all duration-300"
               />
               <div>
@@ -165,6 +166,7 @@ export default function IntroPage({
                 alt={card.label}
                 width={500}
                 height={500}
+                priority
                 className="w-24 md:w-38 h-full rounded-xl object-cover shadow-md hover:scale-105 transition-all duration-300"
               />
               <div>
@@ -211,6 +213,7 @@ export default function IntroPage({
                 alt={card.label}
                 width={500}
                 height={500}
+                priority
                 className="w-24 md:w-38 h-full rounded-xl object-cover shadow-md hover:scale-105 transition-all duration-300"
               />
               <div>
@@ -255,6 +258,7 @@ export default function IntroPage({
                 alt={card.label}
                 width={500}
                 height={500}
+                priority
                 className="w-46 h-full rounded-xl object-cover shadow-md hover:scale-105 transition-all duration-300"
               />
               <div>

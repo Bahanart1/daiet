@@ -1,6 +1,5 @@
 import { ReactNode } from "react";
 import DashboardSideBar from "./dashboardSideBar";
-
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex">

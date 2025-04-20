@@ -1,12 +1,22 @@
 "use client";
 import DashboardLayout from "@/components/DashboardLayout";
-import { useState } from "react";
+import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
 
 export default function ChatbotPage() {
   const [messages, setMessages] = useState([
     { from: "ai", text: "Merhaba Türküm 💚 Sana nasıl yardımcı olabilirim?" },
   ]);
   const [input, setInput] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
 
   const handleSend = () => {
     if (!input.trim()) return;
@@ -32,17 +42,21 @@ export default function ChatbotPage() {
                 message.from === "user" ? "justify-end" : "justify-start"
               }`}
             >
-              <div
+              <motion.div
                 className={`max-w-[70%] rounded-lg p-3 ${
                   message.from === "user"
                     ? "bg-daiet-orange/50 text-daiet-dark"
                     : "bg-daiet-green/50 text-daiet-dark"
                 }`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
               >
                 {message.text}
-              </div>
+              </motion.div>
             </div>
           ))}
+          <div ref={messagesEndRef} />
         </div>
         <div className="border-t p-4">
           <div className="flex gap-2">

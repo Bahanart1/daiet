@@ -68,7 +68,7 @@ export default function SignUpPage() {
           className="w-24 h-24 object-cover"
           alt="Sign Up"
           width={1000}
-          height={1000}
+          priority
         />
         {phrases.map((phrase, i) => (
           <motion.p

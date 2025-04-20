@@ -4,13 +4,12 @@ import IntroPage from "@/components/introPage";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import LogPage from "@/components/logPage";
-import { app } from "@/lib/firestore";
+import { app } from "@/lib/firebase";
 
 export default function Home() {
   const [page, setPage] = useState(0);
   const [direction, setDirection] = useState(0);
   const [isFirstLoad, setIsFirstLoad] = useState(true);
-
   useEffect(() => {
     setIsFirstLoad(false);
   }, []);

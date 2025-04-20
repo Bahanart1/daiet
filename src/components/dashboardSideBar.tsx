@@ -4,31 +4,33 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { usePathname } from "next/navigation";
 
 export default function DashboardSideBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   const menuItems = [
     {
       href: "/dashboard",
       alt: "Discover",
-      src: "/second-2.webp",
+      src: "/dashboard/discover.webp",
       label: "Discover",
       color: "text-daiet-green",
     },
     {
       href: "/dashboard/chatbot",
-      alt: "ChatBot",
-      src: "/second-1.webp",
+      alt: "AI",
+      src: "/dashboard/ai.webp",
       label: "AI",
-      color: "text-daiet-orange",
+      color: "text-daiet-green",
     },
     {
       href: "/dashboard/profile",
       alt: "Profile",
-      src: "/second-3.webp",
+      src: "/dashboard/profile.webp",
       label: "Profile",
-      color: "text-daiet-orange",
+      color: "text-daiet-green",
     },
   ];
 
@@ -90,7 +92,9 @@ export default function DashboardSideBar() {
                   >
                     <Link
                       href={item.href}
-                      className={`flex items-center space-x-2 ${item.color} opacity-60 hover:opacity-100`}
+                      className={`flex items-center space-x-2 ${item.color} ${
+                        pathname === item.href ? "opacity-100" : "opacity-60"
+                      } hover:opacity-100`}
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <Image
@@ -98,9 +102,10 @@ export default function DashboardSideBar() {
                         height={32}
                         alt={item.alt}
                         src={item.src}
+                        priority
                         className="w-8 h-8 rounded-xl"
                       />
-                      <span>{item.label}</span>
+                      <span className="text-sm font-medium">{item.label}</span>
                     </Link>
                   </motion.div>
                 ))}
@@ -118,7 +123,7 @@ export default function DashboardSideBar() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className={`flex flex-col items-center space-y-6`}
+          className={`flex flex-col items-center space-y-6 cursor-pointer`}
         >
           <div>
             <Link href="/dashboard">
@@ -145,13 +150,16 @@ export default function DashboardSideBar() {
               >
                 <Link
                   href={item.href}
-                  className={`flex flex-col items-center ${item.color} opacity-60 hover:opacity-100`}
+                  className={`flex flex-col items-center ${item.color} ${
+                    pathname === item.href ? "opacity-100" : "opacity-60"
+                  } hover:opacity-100`}
                 >
                   <Image
                     width={1024}
                     height={1024}
                     alt={item.alt}
                     src={item.src}
+                    priority
                     className="w-12 h-12 mb-1 rounded-2xl"
                   />
                   {item.label}

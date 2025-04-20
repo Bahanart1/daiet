@@ -46,6 +46,7 @@ export default function LoginPage() {
           alt="Logo"
           width={100}
           height={100}
+          priority
           className="w-24 h-24 object-cover"
         />
         {phrases.map((phrase, i) => (
