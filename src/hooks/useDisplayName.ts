@@ -13,8 +13,6 @@ export const useDisplayName = () => {
       setLoading(false);
       console.log(user?.displayName);
     });
-
-    // Cleanup subscription
     return () => unsubscribe();
   }, []);
 

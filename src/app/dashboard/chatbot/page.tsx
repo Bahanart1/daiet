@@ -23,7 +23,7 @@ export default function ChatbotPage() {
           from: "ai",
           text: `Merhaba ${
             displayName || "Değerli Kullanıcı"
-          }, sana nasıl yardımcı olabilirim?`,
+          }, sana nasıl yardımcı olabilirim ?`,
         },
       ]);
     }
@@ -33,17 +33,47 @@ export default function ChatbotPage() {
     scrollToBottom();
   }, [messages]);
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!input.trim()) return;
 
     const userMsg = { from: "user", text: input };
-    const aiMsg = {
-      from: "ai",
-      text: `Asena'dan cevap ✨: "${input}" mesajını aldım yakışıklım 😏`,
-    };
-
-    setMessages((prev) => [...prev, userMsg, aiMsg]);
+    setMessages((prev) => [...prev, userMsg]);
     setInput("");
+
+    try {
+      const res = await fetch("/api/openai", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message: input }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Bir hata oluştu");
+      }
+
+      const aiMsg = {
+        from: "ai",
+        text: data.result || "Cevap alınamadı",
+      };
+
+      setMessages((prev) => [...prev, aiMsg]);
+    } catch (error) {
+      console.error("OpenAI API hatası:", error);
+      setMessages((prev) => [
+        ...prev,
+        {
+          from: "ai",
+          text:
+            error instanceof Error
+              ? error.message
+              : "Bir hata oluştu, lütfen tekrar deneyin.",
+        },
+      ]);
+    }
   };
 
   return (
