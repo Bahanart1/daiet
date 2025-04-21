@@ -1,18 +1,33 @@
 "use client";
 import DashboardLayout from "@/components/DashboardLayout";
+
 import { motion } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
-
+import { useDisplayName } from "@/hooks/useDisplayName";
 export default function ChatbotPage() {
-  const [messages, setMessages] = useState([
-    { from: "ai", text: "Merhaba Türküm 💚 Sana nasıl yardımcı olabilirim?" },
-  ]);
+  const { displayName, loading } = useDisplayName();
+  const [messages, setMessages] = useState<
+    Array<{ from: string; text: string }>
+  >([]);
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
+
+  useEffect(() => {
+    if (!loading) {
+      setMessages([
+        {
+          from: "ai",
+          text: `Merhaba ${
+            displayName || "Değerli Kullanıcı"
+          }, sana nasıl yardımcı olabilirim?`,
+        },
+      ]);
+    }
+  }, [loading, displayName]);
 
   useEffect(() => {
     scrollToBottom();

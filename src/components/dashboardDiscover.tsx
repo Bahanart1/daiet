@@ -1,24 +1,20 @@
-import { useEffect, useState } from "react";
-import { auth } from "@/lib/firebase";
-import { onAuthStateChanged } from "firebase/auth";
-
+import { useDisplayName } from "@/hooks/useDisplayName";
+import { Loader2 } from "lucide-react";
 export default function DashboardDiscoverPage() {
-  const [userName, setUserName] = useState<string | null>(null);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        setUserName(user.displayName || "User");
-      }
-    });
-    return () => unsubscribe();
-  }, []);
+  const { displayName, loading } = useDisplayName();
 
   return (
     <div className="w-full bg-daiet-cream p-6 space-y-6">
-      <div className="text-2xl font-semibold text-daiet-dark">
-        Good to see you, {userName} 👋
-      </div>
+      {loading ? (
+        <div className="text-2xl text-daiet-orange animate-spin">
+          <Loader2 className="w-8 h-8 " />
+        </div>
+      ) : (
+        <div className="text-2xl font-semibold text-daiet-dark">
+          Good to see you, {displayName} 👋
+        </div>
+      )}
+
       <div className="bg-white rounded-xl p-4 shadow-sm space-y-2">
         <h2 className="text-lg font-medium text-daiet-dark">
           Today&apos;s Summary

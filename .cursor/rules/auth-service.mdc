@@ -1,0 +1,30 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+# Authentication Service Implementation
+
+The authentication service is implemented in [src/services/firestore/userService.ts](mdc:src/services/firestore/userService.ts) and provides the following key functionalities:
+
+## User Registration
+- `registerUser`: Creates new user accounts with email/password
+- Stores user data in Firestore with email, name, and creation timestamp
+- Sets authentication token as cookie
+- Handles common registration errors
+
+## User Login
+- `loginUser`: Authenticates users with email/password
+- `loginWithGoogle`: Provides Google OAuth authentication
+- Both methods set authentication tokens as cookies
+- Comprehensive error handling for invalid credentials
+
+## User Logout
+- `logoutUser`: Signs out users and clears auth tokens
+- Redirects to login page after logout
+
+## Security Features
+- Secure cookie settings with environment-based configuration
+- Token expiration set to 7 days
+- XSS protection with secure and sameSite cookie attributes
+- Server-side timestamps for data integrity

@@ -1,0 +1,25 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+# Firebase Configuration
+
+The Firebase configuration and initialization is handled in [src/lib/firebase.ts](mdc:src/lib/firebase.ts). This setup provides:
+
+## Core Services
+- Authentication (Firebase Auth)
+- Database (Firestore)
+- Client SDK initialization
+
+## Usage Guidelines
+- Import `auth` and `db` instances from the firebase lib file
+- Never initialize Firebase multiple times
+- Keep Firebase config in environment variables
+- Use the provided instances throughout the application
+
+## Security Notes
+- Ensure environment variables are properly set
+- Keep Firebase Admin SDK credentials secure
+- Use security rules in Firestore
+- Follow Firebase best practices for web applications

@@ -98,11 +98,10 @@ export default function DashboardSideBar() {
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <Image
-                        width={32}
-                        height={32}
+                        width={48}
+                        height={48}
                         alt={item.alt}
                         src={item.src}
-                        priority
                         className="w-8 h-8 rounded-xl"
                       />
                       <span className="text-sm font-medium">{item.label}</span>
