@@ -6,8 +6,8 @@ export default function DashboardDiscoverPage() {
   return (
     <div className="w-full bg-daiet-cream p-6 space-y-6">
       {loading ? (
-        <div className="text-2xl text-daiet-orange animate-spin">
-          <Loader2 className="w-8 h-8 " />
+        <div className="text-2xl text-daiet-orange">
+          <Loader2 className="w-8 h-8 animate-spin" />
         </div>
       ) : (
         <div className="text-2xl font-semibold text-daiet-dark">

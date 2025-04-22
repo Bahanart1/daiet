@@ -14,25 +14,31 @@ export default function ProfilePage() {
           <Loader2 className="h-12 w-12 text-daiet-orange animate-spin" />
         </div>
       ) : (
-        <div>
-          <div className="flex  items-center">
-            <div className="w-16 h-16">
+        <div className="max-w-2xl mx-auto mt-12 p-6 bg-white/60 backdrop-blur-md rounded-3xl shadow-md space-y-6">
+          <h1 className="text-3xl font-bold text-daiet-dark text-center">
+            Profil
+          </h1>
+          <div className="flex flex-col items-center gap-4">
+            <div className="w-24 h-24 rounded-full overflow-hidden shadow-lg">
               <Image
                 src={userImage || "/dashboard/default-profile.webp"}
                 alt="Profile Picture"
-                width={100}
-                height={100}
+                width={96}
+                height={96}
                 priority
+                className="object-cover w-full h-full"
               />
             </div>
-            <h2>{displayName}</h2>
+            <h2 className="text-xl font-semibold text-daiet-dark">
+              {displayName || "Kullanıcı Adı"}
+            </h2>
           </div>
-          <div>
+          <div className="flex justify-center">
             <button
-              className="cursor-pointer text-lg bg-red-500 px-4 py-2 rounded-2xl text-daiet-cream hover:bg-red-400 transition-colors duration-300"
+              className="cursor-pointer text-lg bg-red-500 px-6 py-2 rounded-xl text-daiet-cream hover:bg-red-400 transition-colors duration-300"
               onClick={() => logoutUser()}
             >
-              Sign Out
+              Oturumu Kapat
             </button>
           </div>
         </div>
