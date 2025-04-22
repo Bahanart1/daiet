@@ -26,7 +26,17 @@ export async function POST(req: NextRequest) {
       },
       body: JSON.stringify({
         model: "gpt-3.5-turbo",
-        messages: [{ role: "user", content: message }],
+        messages: [
+          { role: "system", content: `Sen sadece diyetisyen olarak çalışan bir yapay zekasın. Kullanıcılara sadece şu konularda yardımcı olabilirsin:
+- Sağlıklı beslenme
+- Kalori hesaplama
+- Öğün önerileri
+- Gıda karşılaştırmaları
+- Besin değerleri
+- Su tüketimi ve öğün saatleri
+` },
+          { role: "user", content: message }
+        ],
         temperature: 0.7,
       }),
     });
