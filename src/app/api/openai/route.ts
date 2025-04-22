@@ -1,23 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyToken } from "@/utils/jwt";
 
 export async function POST(req: NextRequest) {
   try {
+    const token = req.cookies.get('authToken')?.value;
+    if (!token) {
+      return NextResponse.json(
+        { error: "Yetkisiz erişim" },
+        { status: 401 }
+      );
+    }
+    const decodedToken = await verifyToken(token);
+    if (!decodedToken) {
+      return NextResponse.json(
+        { error: "Geçersiz token" },
+        { status: 401 }
+      );
+    }
     const { message } = await req.json();
-
     if (!message || typeof message !== 'string') {
       return NextResponse.json(
-        { error: "Invalid message format" },
+        { error: "Geçersiz mesaj formatı" },
         { status: 400 }
       );
     }
-
     if (!process.env.OPENAI_API_KEY) {
       return NextResponse.json(
-        { error: "OpenAI API key not configured" },
+        { error: "OpenAI API anahtarı yapılandırılmamış" },
         { status: 500 }
       );
     }
-
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -44,7 +56,7 @@ export async function POST(req: NextRequest) {
     if (!response.ok) {
       const errorData = await response.json();
       return NextResponse.json(
-        { error: errorData.error?.message || "OpenAI API error" },
+        { error: errorData.error?.message || "OpenAI API hatası" },
         { status: response.status }
       );
     }
@@ -53,16 +65,16 @@ export async function POST(req: NextRequest) {
     
     if (!data.choices?.[0]?.message?.content) {
       return NextResponse.json(
-        { error: "No response from OpenAI" },
+        { error: "OpenAI'den yanıt alınamadı" },
         { status: 500 }
       );
     }
 
     return NextResponse.json({ result: data.choices[0].message.content });
   } catch (error) {
-    console.error("API Error:", error);
+    console.error("API Hatası:", error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Sunucu hatası" },
       { status: 500 }
     );
   }

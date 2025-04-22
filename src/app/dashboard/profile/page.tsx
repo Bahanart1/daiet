@@ -1,5 +1,5 @@
 "use client";
-import DashboardLayout from "@/components/DashboardLayout";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import Image from "next/image";
 import { useDisplayName } from "@/hooks/useDisplayName";
 import { logoutUser } from "@/services/firestore/userService";

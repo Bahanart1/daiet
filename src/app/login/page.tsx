@@ -22,8 +22,11 @@ export default function LoginPage() {
     const result = await loginUser(form.email, form.password);
     if (result.success) {
       toast.success("Log In Success. Welcome back " + result.user?.displayName);
-
-      router.push("/dashboard");
+      if (result.user?.onboardingCompleted) {
+        router.push("/dashboard");
+      } else {
+        router.push("/onboarding");
+      }
     } else {
       setError(result.error || "Giriş başarısız.");
       console.log(error);

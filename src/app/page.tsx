@@ -1,9 +1,9 @@
 "use client";
-import IndexPage from "@/components/indexPage";
-import IntroPage from "@/components/introPage";
+import IndexPage from "@/components/indexPage/indexPage";
+import IntroPage from "@/components/indexPage/introPage";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import LogPage from "@/components/logPage";
+import LogPage from "@/components/indexPage/logPage";
 import { app } from "@/lib/firebase";
 
 export default function Home() {
@@ -69,8 +69,8 @@ export default function Home() {
           {pages[page]}
         </motion.div>
       </AnimatePresence>
-      <motion.div
-        className="fixed bottom-8 left-1/2 transform -translate-x-1/2 md:flex space-x-4 z-10 hidden"
+      {/* <motion.div
+        className="fixed bottom-8 left-1/2 transform -translate-x-1/2 lg:flex space-x-4 z-10 hidden"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.8, ease: "easeInOut" }}
@@ -88,7 +88,7 @@ export default function Home() {
             aria-label={`Go to page ${index + 1}`}
           />
         ))}
-      </motion.div>
+      </motion.div> */}
     </div>
   );
 }

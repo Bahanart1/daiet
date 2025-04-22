@@ -1,5 +1,5 @@
 "use client";
-import DashboardLayout from "@/components/DashboardLayout";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { motion } from "framer-motion";
 import { useChat } from "@/hooks/useChat";
 import { Loader2, History } from "lucide-react";
@@ -24,8 +24,10 @@ export default function ChatbotPage() {
   };
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    if (!isLoadingMore) {
+      scrollToBottom();
+    }
+  }, [messages, isLoadingMore]);
 
   return (
     <DashboardLayout>

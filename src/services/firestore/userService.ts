@@ -1,15 +1,29 @@
 import("firebase/auth");
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, updateProfile, signOut } from "firebase/auth";
-import { doc, setDoc, serverTimestamp, FieldValue } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp, FieldValue, updateDoc, getDoc } from "firebase/firestore";
 import { db, auth } from "@/lib/firebase";
 import { getIdToken } from "firebase/auth";
 import Cookies from "js-cookie";
+
+export interface OnboardingData {
+  gender: "male" | "female" | "other";
+  height: number;
+  weight: number;
+  goal: "lose_weight" | "gain_weight" | "maintain";
+  allergies?: string[];
+  waterTarget: number;
+  activityLevel: "low" | "moderate" | "high";
+  dietPreference?: "vegetarian" | "vegan" | "omnivore";
+}
 
 interface UserData {
   email: string;
   createdAt: FieldValue;
   name: string;
+  onboardingCompleted: boolean;
+  onboarding?: OnboardingData;
 }
+
 export const registerUser = async (email: string, password: string, name: string): Promise<{ success: boolean; error?: string }> => {
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
@@ -18,6 +32,8 @@ export const registerUser = async (email: string, password: string, name: string
       email: email,
       createdAt: serverTimestamp(),
       name: name,
+      onboardingCompleted: false,
+      
     };
     await updateProfile(user, { displayName: name });
     const token = await getIdToken(user);
@@ -41,7 +57,13 @@ export const registerUser = async (email: string, password: string, name: string
     return { success: false, error: errorMessage };
   }
 };
-export const loginUser = async (email: string, password: string): Promise<{ success: boolean; error?: string; user?: { displayName: string | null } }> => {
+
+export const saveOnboardingData = async (userId: string, data: OnboardingData) => {
+  const userRef = doc(db, "users", userId);
+  await updateDoc(userRef, { onboarding: data, onboardingCompleted: true });
+};
+
+export const loginUser = async (email: string, password: string): Promise<{ success: boolean; error?: string; user?: { displayName: string | null; onboardingCompleted?: boolean } }> => {
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
@@ -52,7 +74,16 @@ export const loginUser = async (email: string, password: string): Promise<{ succ
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax"
     });
-    return { success: true, user: { displayName: user.displayName } };
+    const userDoc = await getDoc(doc(db, "users", user.uid));
+    const userData = userDoc.data() as UserData;
+
+    return { 
+      success: true, 
+      user: { 
+        displayName: user.displayName,
+        onboardingCompleted: userData?.onboardingCompleted 
+      } 
+    };
   } catch (error: unknown) {
     let errorMessage = "An error occurred during login";
     if (error instanceof Error && 'code' in error && error.code === "auth/invalid-email") {
@@ -65,6 +96,7 @@ export const loginUser = async (email: string, password: string): Promise<{ succ
     return { success: false, error: errorMessage };
   }
 };
+
 export const loginWithGoogle = async () => {
   const provider = new GoogleAuthProvider();
 
@@ -80,14 +112,28 @@ export const loginWithGoogle = async () => {
       sameSite: "lax"
     });
 
-    await setDoc(doc(db, "users", user.uid), {
-      email: user.email,
-      name: user.displayName,
-      photoURL: user.photoURL,
-      createdAt: serverTimestamp()
-    }, { merge: true });
+    // Get user document from Firestore
+    const userDoc = await getDoc(doc(db, "users", user.uid));
+    const userData = userDoc.data() as UserData;
 
-    return { success: true, user: { displayName: user.displayName } };
+    // If user doesn't exist in Firestore, create their document
+    if (!userDoc.exists()) {
+      await setDoc(doc(db, "users", user.uid), {
+        email: user.email,
+        name: user.displayName,
+        photoURL: user.photoURL,
+        createdAt: serverTimestamp(),
+        onboardingCompleted: false
+      });
+    }
+
+    return { 
+      success: true, 
+      user: { 
+        displayName: user.displayName,
+        onboardingCompleted: userData?.onboardingCompleted 
+      } 
+    };
   } catch (error) {
     let errorMessage = "Google login failed";
     if (error instanceof Error) {
@@ -97,6 +143,7 @@ export const loginWithGoogle = async () => {
     return { success: false, error: errorMessage };
   }
 };
+
 export const logoutUser = async () => {
   await signOut(auth);
   Cookies.remove("authToken");

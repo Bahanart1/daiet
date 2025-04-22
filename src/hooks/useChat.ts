@@ -30,7 +30,7 @@ export function useChat() {
       text: doc.data().text
     }));
 
-    if (querySnapshot.docs.length < 5) {
+    if (querySnapshot.docs.length < 2) {
       setHasMore(false);
     }
 
@@ -60,7 +60,7 @@ export function useChat() {
       }
     };
     initialFetch();
-  }, [loading, displayName]);
+  }, [loading, displayName, messages.length]);
 
   const loadMoreMessages = async () => {
     if (isLoadingMore || !hasMore) return;
