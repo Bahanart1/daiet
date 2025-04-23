@@ -38,7 +38,7 @@ export default function SignUpPage() {
         toast.success(
           "Sign up successful. Welcome to Daiet " + form.displayName
         );
-        router.push("/login");
+        router.push("/onboarding");
         console.log(success);
         setForm({ email: "", password: "", displayName: "" });
       } else {

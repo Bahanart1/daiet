@@ -38,7 +38,7 @@ export const registerUser = async (email: string, password: string, name: string
     await updateProfile(user, { displayName: name });
     const token = await getIdToken(user);
     Cookies.set("authToken", token, { 
-      expires: 7, // 7 days
+      expires: 7,
       path: "/",
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax"

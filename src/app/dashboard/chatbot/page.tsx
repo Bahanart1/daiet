@@ -3,31 +3,70 @@ import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { motion } from "framer-motion";
 import { useChat } from "@/hooks/useChat";
 import { Loader2, History } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useRef, useState, useEffect } from "react";
+import { format } from "date-fns";
+import { tr } from "date-fns/locale";
+import { Timestamp } from "firebase/firestore";
+
+interface Message {
+  from: string;
+  text: string;
+  timestamp?: Date | Timestamp | string;
+}
 
 export default function ChatbotPage() {
-  const {
-    input,
-    setInput,
-    messages,
-    handleSend,
-    isLoading,
-    isLoadingMore,
-    hasMore,
-    loadMoreMessages,
-  } = useChat();
+  const { input, setInput, messages, handleSend, isLoading, fetchMessages } =
+    useChat();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const [fetchedData, setFetchedData] = useState<Message[]>([]);
 
   useEffect(() => {
-    if (!isLoadingMore) {
-      scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const groupMessagesByDate = (messages: Message[]) => {
+    const groupedMessages: { [key: string]: Message[] } = {};
+
+    messages.forEach((message) => {
+      let date: Date;
+      if (message.timestamp) {
+        if (message.timestamp instanceof Timestamp) {
+          date = message.timestamp.toDate();
+        } else if (message.timestamp instanceof Date) {
+          date = message.timestamp;
+        } else {
+          date = new Date(message.timestamp);
+        }
+      } else {
+        date = new Date();
+      }
+
+      const dateKey = format(date, "yyyy-MM-dd");
+
+      if (!groupedMessages[dateKey]) {
+        groupedMessages[dateKey] = [];
+      }
+      groupedMessages[dateKey].push(message);
+    });
+
+    return groupedMessages;
+  };
+
+  const formatDate = (dateString: string) => {
+    try {
+      return format(new Date(dateString), "d MMMM yyyy", { locale: tr });
+    } catch {
+      return dateString;
     }
-  }, [messages, isLoadingMore]);
+  };
+
+  const handleFetchData = async () => {
+    const data = await fetchMessages();
+    setFetchedData(data);
+  };
+
+  const groupedMessages = groupMessagesByDate([...fetchedData, ...messages]);
 
   return (
     <DashboardLayout>
@@ -36,44 +75,42 @@ export default function ChatbotPage() {
           className="flex-1 overflow-y-auto p-4 space-y-4"
           ref={messagesContainerRef}
         >
-          {hasMore && (
-            <div className="flex justify-center">
-              <button
-                onClick={loadMoreMessages}
-                disabled={isLoadingMore}
-                className={`px-4 py-2 rounded-lg bg-purple-300 text-daiet-dark hover:bg-purple-400 transition-colors ${
-                  isLoadingMore
-                    ? "opacity-50 cursor-not-allowed"
-                    : "cursor-pointer"
-                }`}
-              >
-                {isLoadingMore ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <History className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-          )}
-          {messages.map((message, index) => (
-            <div
-              key={index}
-              className={`flex ${
-                message.from === "user" ? "justify-end" : "justify-start"
-              }`}
+          <div className="flex justify-center">
+            <button
+              onClick={handleFetchData}
+              className={`px-4 py-2 rounded-lg bg-purple-300 text-daiet-dark hover:bg-purple-400 transition-colors cursor-pointer`}
             >
-              <motion.div
-                className={`max-w-[70%] rounded-lg p-3 ${
-                  message.from === "user"
-                    ? "bg-daiet-orange/50 text-daiet-dark"
-                    : "bg-daiet-green/50 text-daiet-dark"
-                }`}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-              >
-                {message.text}
-              </motion.div>
+              <History className="w-4 h-4" />
+            </button>
+          </div>
+          {Object.entries(groupedMessages).map(([date, messages]) => (
+            <div key={date} className="space-y-4">
+              <div className="flex justify-center">
+                <div className="bg-gray-100 px-4 py-1 rounded-full text-sm text-gray-600">
+                  {formatDate(date)}
+                </div>
+              </div>
+              {messages.map((message, index) => (
+                <div
+                  key={index}
+                  className={`flex ${
+                    message.from === "user" ? "justify-end" : "justify-start"
+                  }`}
+                >
+                  <motion.div
+                    className={`max-w-[70%] rounded-lg p-3 m-3 ${
+                      message.from === "user"
+                        ? "bg-daiet-orange/50 text-daiet-dark"
+                        : "bg-daiet-green/50 text-daiet-dark"
+                    }`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    {message.text}
+                  </motion.div>
+                </div>
+              ))}
             </div>
           ))}
           {isLoading && (
