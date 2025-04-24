@@ -5,7 +5,6 @@ const config: Config = {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    
     extend: {
       screens: {
         'xxs': '320px',

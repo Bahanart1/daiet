@@ -11,7 +11,6 @@ export const useDisplayName = () => {
       setDisplayName(user?.displayName || null);
       setUserImage(user?.photoURL || null)
       setLoading(false);
-      console.log(user?.displayName);
     });
     return () => unsubscribe();
   }, []);

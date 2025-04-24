@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/utils/jwt";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,6 +19,17 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
+
+    // Get user data from Firestore
+    const userDoc = await getDoc(doc(db, "users", decodedToken.userId));
+    if (!userDoc.exists()) {
+      return NextResponse.json(
+        { error: "Kullanıcı bulunamadı" },
+        { status: 404 }
+      );
+    }
+    const userData = userDoc.data();
+
     const { message } = await req.json();
     if (!message || typeof message !== 'string') {
       return NextResponse.json(
@@ -46,6 +59,12 @@ export async function POST(req: NextRequest) {
 - Gıda karşılaştırmaları
 - Besin değerleri
 - Su tüketimi ve öğün saatleri
+kullanıcının cinsiyeti: ${userData.onboarding?.gender}
+kullanıcının ağırlığı: ${userData.onboarding?.weight}
+kullanıcının boyu: ${userData.onboarding?.height}
+kullanıcının amacı: ${userData.onboarding?.goal}
+kullanıcının aktivitesi: ${userData.onboarding?.activity}
+ buna göre kullanıcının günlük kalori ihtiyacını hesapla.
 ` },
           { role: "user", content: message }
         ],

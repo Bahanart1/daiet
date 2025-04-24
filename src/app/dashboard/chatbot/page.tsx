@@ -7,6 +7,7 @@ import { useRef, useState, useEffect } from "react";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
 import { Timestamp } from "firebase/firestore";
+import { toast } from "sonner";
 
 interface Message {
   from: string;
@@ -20,6 +21,7 @@ export default function ChatbotPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const [fetchedData, setFetchedData] = useState<Message[]>([]);
+  const [currentDate, setCurrentDate] = useState<Date | null>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -62,8 +64,24 @@ export default function ChatbotPage() {
   };
 
   const handleFetchData = async () => {
-    const data = await fetchMessages();
-    setFetchedData(data);
+    let dateToFetch: Date;
+    if (!currentDate) {
+      // If no date is set, fetch today's messages
+      dateToFetch = new Date();
+    } else {
+      // If a date is set, fetch the previous day
+      dateToFetch = new Date(currentDate);
+      dateToFetch.setDate(dateToFetch.getDate() - 1);
+    }
+
+    const { messages: newMessages, hasMore } = await fetchMessages(dateToFetch);
+
+    if (hasMore) {
+      setFetchedData((prevData) => [...newMessages, ...prevData]);
+      setCurrentDate(dateToFetch);
+    } else {
+      toast.info("Daha eski mesaj bulunamadı");
+    }
   };
 
   const groupedMessages = groupMessagesByDate([...fetchedData, ...messages]);

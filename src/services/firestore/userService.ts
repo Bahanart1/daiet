@@ -9,6 +9,7 @@ export interface OnboardingData {
   gender: "male" | "female" | "other";
   height: number;
   weight: number;
+  age: number;
   goal: "lose_weight" | "gain_weight" | "maintain";
   allergies?: string[];
   waterTarget: number;
@@ -33,11 +34,11 @@ export const registerUser = async (email: string, password: string, name: string
       createdAt: serverTimestamp(),
       name: name,
       onboardingCompleted: false,
-      
+
     };
     await updateProfile(user, { displayName: name });
     const token = await getIdToken(user);
-    Cookies.set("authToken", token, { 
+    Cookies.set("authToken", token, {
       expires: 7,
       path: "/",
       secure: process.env.NODE_ENV === "production",
@@ -68,7 +69,7 @@ export const loginUser = async (email: string, password: string): Promise<{ succ
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
     const token = await getIdToken(user);
-    Cookies.set("authToken", token, { 
+    Cookies.set("authToken", token, {
       expires: 7, // 7 days
       path: "/",
       secure: process.env.NODE_ENV === "production",
@@ -77,12 +78,12 @@ export const loginUser = async (email: string, password: string): Promise<{ succ
     const userDoc = await getDoc(doc(db, "users", user.uid));
     const userData = userDoc.data() as UserData;
 
-    return { 
-      success: true, 
-      user: { 
+    return {
+      success: true,
+      user: {
         displayName: user.displayName,
-        onboardingCompleted: userData?.onboardingCompleted 
-      } 
+        onboardingCompleted: userData?.onboardingCompleted
+      }
     };
   } catch (error: unknown) {
     let errorMessage = "An error occurred during login";
@@ -127,12 +128,12 @@ export const loginWithGoogle = async () => {
       });
     }
 
-    return { 
-      success: true, 
-      user: { 
+    return {
+      success: true,
+      user: {
         displayName: user.displayName,
-        onboardingCompleted: userData?.onboardingCompleted 
-      } 
+        onboardingCompleted: userData?.onboardingCompleted
+      }
     };
   } catch (error) {
     let errorMessage = "Google login failed";

@@ -9,11 +9,13 @@ interface ValidationRules {
   height: { min: number; max: number };
   weight: { min: number; max: number };
   waterTarget: { min: number; max: number };
+  age: { min: number; max: number };
 }
 const validationRules: ValidationRules = {
   height: { min: 100, max: 250 },
   weight: { min: 30, max: 300 },
-  waterTarget: { min: 500, max: 5000 },
+  waterTarget: { min: 0, max: 5000 },
+  age: { min: 13, max: 120 },
 };
 export default function OnboardingPage() {
   const { formData, setFormData, handleOnboarding } = useOnboarding();
@@ -47,7 +49,8 @@ export default function OnboardingPage() {
       "waterTarget",
       formData.waterTarget ?? 0
     );
-    if (!heightValid || !weightValid || !waterTargetValid) {
+    const ageValid = validateInput("age", formData.age ?? 0);
+    if (!heightValid || !weightValid || !waterTargetValid || !ageValid) {
       toast.error("Please check your input values");
       return;
     }
@@ -68,7 +71,10 @@ export default function OnboardingPage() {
   ) => {
     const { name, value } = e.target;
     const numericValue =
-      name === "height" || name === "weight" || name === "waterTarget"
+      name === "height" ||
+      name === "weight" ||
+      name === "waterTarget" ||
+      name === "age"
         ? Number(value)
         : value;
 
@@ -124,6 +130,24 @@ export default function OnboardingPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-daiet-dark">
+                Age
+              </label>
+              <input
+                type="number"
+                name="age"
+                value={formData.age || ""}
+                onChange={handleChange}
+                required
+                min={validationRules.age.min}
+                max={validationRules.age.max}
+                className="w-full px-4 py-2 border rounded-md"
+              />
+              {errors.age && (
+                <p className="text-red-500 text-sm mt-1">{errors.age}</p>
+              )}
+            </div>
             <div className="space-y-2">
               <label className="block text-sm font-medium text-daiet-dark">
                 Height (cm)

@@ -11,7 +11,7 @@ export function useChat() {
   const [isLoading, setIsLoading] = useState(false);
   const { displayName, loading } = useDisplayName();
 
-  const fetchMessages = async () => {
+  const fetchMessages = async (date?: Date) => {
     const ref = collection(db, "chats", auth.currentUser?.uid || "", "messages");
     const q = query(ref, orderBy("timestamp", "asc"));
     const snapshot = await getDocs(q);
@@ -20,10 +20,29 @@ export function useChat() {
       text: doc.data().text as string,
       timestamp: doc.data().timestamp
     }));
+
+    if (date) {
+      const startOfDay = new Date(date);
+      startOfDay.setHours(0, 0, 0, 0);
+      const endOfDay = new Date(date);
+      endOfDay.setHours(23, 59, 59, 999);
+
+      const filteredData = data.filter(message => {
+        const messageDate = message.timestamp instanceof Date ? message.timestamp : message.timestamp.toDate();
+        return messageDate >= startOfDay && messageDate <= endOfDay;
+      });
+
+      if (filteredData.length === 0) {
+        return { messages: [], hasMore: false };
+      }
+      return { messages: filteredData, hasMore: true };
+    }
+
     if (data.length === 0) {
       toast.error("Mesaj bulunamadı");
+      return { messages: [], hasMore: false };
     }
-    return data;
+    return { messages: data, hasMore: true };
   };
   useEffect(() => {
     if (loading) return;
