@@ -48,7 +48,7 @@ export const getTodayMood = async (): Promise<MoodData | null> => {
     const userData = userDoc.data();
     const moods = userData.moods || [];
     const todayMood = moods.find((m: MoodData) => m.date === today);
-    return todayMood?.mood || null;
+    return todayMood || null;
   }
   
   return null;

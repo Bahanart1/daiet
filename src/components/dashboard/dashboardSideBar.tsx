@@ -16,21 +16,21 @@ export default function DashboardSideBar() {
       alt: "Discover",
       src: "/dashboard/discover.webp",
       label: "Discover",
-      color: "text-daiet-green",
+      color: "text-daiet-orange",
     },
     {
       href: "/dashboard/chatbot",
       alt: "AI",
       src: "/dashboard/ai.webp",
       label: "AI",
-      color: "text-daiet-green",
+      color: "text-daiet-orange",
     },
     {
       href: "/dashboard/profile",
       alt: "Profile",
       src: "/dashboard/profile.webp",
       label: "Profile",
-      color: "text-daiet-green",
+      color: "text-daiet-orange",
     },
   ];
 
@@ -161,7 +161,7 @@ export default function DashboardSideBar() {
                     priority
                     className="w-12 h-12 mb-1 rounded-2xl"
                   />
-                  {item.label}
+                  <h3 className="text-daiet-orange">{item.label}</h3>
                 </Link>
               </motion.div>
             ))}

@@ -1,8 +1,22 @@
 import { useDisplayName } from "@/hooks/useDisplayName";
-import { Loader2, Smile, Frown, Meh, Angry, RefreshCw } from "lucide-react";
+import {
+  Loader2,
+  Smile,
+  Frown,
+  Meh,
+  Angry,
+  RefreshCw,
+  Plus,
+  Minus,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { saveMood, getTodayMood } from "@/services/firestore/moodService";
+import {
+  saveWaterIntake,
+  getTodayWaterIntake,
+} from "@/services/firestore/waterService";
 import { toast } from "sonner";
+import { useGetUser } from "@/hooks/useGetUser";
 
 export default function DashboardDiscoverPage() {
   const { displayName, loading } = useDisplayName();
@@ -11,7 +25,9 @@ export default function DashboardDiscoverPage() {
   const [showMoodSelection, setShowMoodSelection] = useState<boolean | null>(
     null
   );
-
+  const [waterAmount, setWaterAmount] = useState(0);
+  const [waterLoading, setWaterLoading] = useState(true);
+  const { userData } = useGetUser();
   useEffect(() => {
     const fetchTodayMood = async () => {
       try {
@@ -41,7 +57,19 @@ export default function DashboardDiscoverPage() {
       }
     };
 
+    const fetchTodayWater = async () => {
+      try {
+        const amount = await getTodayWaterIntake();
+        setWaterAmount(amount as number);
+      } catch (error) {
+        console.error("Error fetching today's water intake:", error);
+      } finally {
+        setWaterLoading(false);
+      }
+    };
+
     fetchTodayMood();
+    fetchTodayWater();
   }, []);
 
   const handleMoodSelection = async (mood: string) => {
@@ -65,6 +93,17 @@ export default function DashboardDiscoverPage() {
     setTodayMood(null);
   };
 
+  const handleAddWater = async (amount: number) => {
+    try {
+      await saveWaterIntake(amount);
+      setWaterAmount((prev) => prev + amount);
+      toast.success("Water intake recorded!");
+    } catch (error) {
+      console.error("Error saving water intake:", error);
+      toast.error("Failed to save water intake. Please try again.");
+    }
+  };
+
   return (
     <div className="w-full bg-daiet-cream p-6 space-y-6">
       {loading ? (
@@ -82,30 +121,30 @@ export default function DashboardDiscoverPage() {
           <h2 className="text-xl font-bold text-center text-daiet-dark">
             How was your day?
           </h2>
-          <div className="flex items-center justify-center gap-12">
+          <div className="md:flex items-center text-center justify-center gap-12">
             <button
               onClick={() => handleMoodSelection("angry")}
               className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
             >
-              <Angry className="w-10 h-10 text-red-500" />
+              <Angry className="w-7 h-7 md:w-10 md:h-10 text-red-500" />
             </button>
             <button
               onClick={() => handleMoodSelection("sad")}
               className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
             >
-              <Frown className="w-10 h-10 text-red-500" />
+              <Frown className="w-7 h-7 md:w-10 md:h-10 text-red-500" />
             </button>
             <button
               onClick={() => handleMoodSelection("neutral")}
               className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
             >
-              <Meh className="w-10 h-10 text-orange-500" />
+              <Meh className="w-7 h-7 md:w-10 md:h-10 text-orange-500" />
             </button>
             <button
               onClick={() => handleMoodSelection("happy")}
               className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
             >
-              <Smile className="w-10 h-10 text-green-500" />
+              <Smile className="w-7 h-7 md:w-10 md:h-10 text-green-500" />
             </button>
           </div>
         </div>
@@ -160,15 +199,54 @@ export default function DashboardDiscoverPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white rounded-xl p-4 shadow-sm">
-          <h3 className="text-md font-medium text-daiet-dark mb-2">
-            Water Intake
-          </h3>
-          <div className="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
-            <div className="bg-daiet-green h-full w-[66%]"></div>
+        {waterLoading ? (
+          <div className="text-2xl text-daiet-orange flex justify-center items-center">
+            <Loader2 className="w-8 h-8 animate-spin " />
           </div>
-          <p className="text-sm text-gray-500 mt-1">4 / 6 glasses</p>
-        </div>
+        ) : (
+          <div className="bg-white rounded-xl p-4 shadow-sm">
+            <h3 className="text-md font-medium text-daiet-dark mb-2">
+              Water Intake
+            </h3>
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() =>
+                  handleAddWater((userData?.onboarding?.waterTarget ?? 1) / 10)
+                }
+                className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
+              >
+                <Plus className="w-5 h-5 text-daiet-orange" />
+              </button>
+              <div className="text-center">
+                <div className="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
+                  <div
+                    className="bg-daiet-green h-full"
+                    style={{
+                      width: `${Math.min(
+                        (waterAmount /
+                          (userData?.onboarding?.waterTarget || 1)) *
+                          100,
+                        100
+                      )}%`,
+                    }}
+                  ></div>
+                </div>
+                <p className="text-sm text-gray-500 mt-1">
+                  {waterAmount} / {userData?.onboarding?.waterTarget} ml
+                </p>
+              </div>
+              <button
+                onClick={() =>
+                  handleAddWater(-(userData?.onboarding?.waterTarget ?? 1) / 10)
+                }
+                className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
+              >
+                <Minus className="w-5 h-5 text-daiet-orange" />
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="bg-white rounded-xl p-4 shadow-sm">
           <h3 className="text-md font-medium text-daiet-dark mb-2">Calories</h3>
           <div className="w-full bg-gray-200 h-3 rounded-full overflow-hidden">

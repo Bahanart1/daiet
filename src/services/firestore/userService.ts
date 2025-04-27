@@ -150,3 +150,17 @@ export const logoutUser = async () => {
   Cookies.remove("authToken");
   window.location.href = "/login";
 };
+
+export const updateUserProfile = async (userId: string, data: Partial<OnboardingData>): Promise<{ success: boolean; error?: string }> => {
+  try {
+    const userRef = doc(db, "users", userId);
+    await updateDoc(userRef, { onboarding: data });
+    return { success: true };
+  } catch (error: unknown) {
+    let errorMessage = "An error occurred while updating profile";
+    if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+    return { success: false, error: errorMessage };
+  }
+};
