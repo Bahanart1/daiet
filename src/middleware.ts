@@ -35,6 +35,7 @@ export async function middleware(req: NextRequest) {
 
         const response = NextResponse.redirect(loginUrl);
         response.cookies.delete('authToken');
+        response.headers.set('x-token-expired', 'true');
         return response;
       }
 
