@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Plus,
   Minus,
+  HeartHandshake,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { saveMood, getTodayMood } from "@/services/firestore/moodService";
@@ -95,6 +96,10 @@ export default function DashboardDiscoverPage() {
 
   const handleAddWater = async (amount: number) => {
     try {
+      if (waterAmount + amount < 0) {
+        toast.error("Water amount cannot be negative");
+        return;
+      }
       await saveWaterIntake(amount);
       setWaterAmount((prev) => prev + amount);
       toast.success("Water intake recorded!");
@@ -111,8 +116,9 @@ export default function DashboardDiscoverPage() {
           <Loader2 className="w-8 h-8 animate-spin" />
         </div>
       ) : (
-        <div className="text-2xl font-semibold text-daiet-dark">
-          Good to see you, {displayName} 👋
+        <div className="text-2xl font-semibold text-daiet-dark flex items-center">
+          <span>Good to see you, {displayName}</span>
+          <HeartHandshake className="w-8 h-8 ml-2 text-daiet-orange" />
         </div>
       )}
 
@@ -205,9 +211,21 @@ export default function DashboardDiscoverPage() {
           </div>
         ) : (
           <div className="bg-white rounded-xl p-4 shadow-sm">
-            <h3 className="text-md font-medium text-daiet-dark mb-2">
-              Water Intake
-            </h3>
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="text-md font-medium text-daiet-dark">
+                Water Intake
+              </h3>
+              <button
+                onClick={() => {
+                  toast.error("Water intake reset!");
+                  setWaterAmount(0);
+                }}
+                className="bg-daiet-orange text-white p-2 rounded-full"
+              >
+                <RefreshCw className="w-4 h-4 text-white" />
+              </button>
+            </div>
+
             <div className="flex items-center justify-between">
               <button
                 onClick={() =>

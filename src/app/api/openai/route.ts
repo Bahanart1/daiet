@@ -64,6 +64,7 @@ kullanıcının ağırlığı: ${userData.onboarding?.weight}
 kullanıcının boyu: ${userData.onboarding?.height}
 kullanıcının amacı: ${userData.onboarding?.goal}
 kullanıcının aktivitesi: ${userData.onboarding?.activity}
+kullanıcının yaşı: ${userData.onboarding?.age}
  buna göre kullanıcının günlük kalori ihtiyacını hesapla.
 ` },
           { role: "user", content: message }

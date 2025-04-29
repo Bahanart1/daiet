@@ -22,6 +22,20 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { OnboardingData } from "@/services/firestore/userService";
 
+interface ValidationRules {
+  height: { min: number; max: number };
+  weight: { min: number; max: number };
+  waterTarget: { min: number; max: number };
+  age: { min: number; max: number };
+}
+
+const validationRules: ValidationRules = {
+  height: { min: 100, max: 250 },
+  weight: { min: 30, max: 300 },
+  waterTarget: { min: 0, max: 5000 },
+  age: { min: 13, max: 120 },
+};
+
 export default function ProfilePage() {
   const {
     displayName,
@@ -36,15 +50,50 @@ export default function ProfilePage() {
   const { updateProfile, loading: updateLoading } = useUpdateProfile();
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<Partial<OnboardingData>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const validateInput = (name: string, value: number): boolean => {
+    if (name in validationRules) {
+      const rules = validationRules[name as keyof ValidationRules];
+      if (value < rules.min || value > rules.max) {
+        setErrors((prev) => ({
+          ...prev,
+          [name]: `${name} must be between ${rules.min} and ${rules.max}`,
+        }));
+        return false;
+      }
+    }
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[name];
+      return newErrors;
+    });
+    return true;
+  };
 
   const handleEditClick = () => {
     if (userData?.onboarding) {
       setIsEditing(true);
       setFormData(userData.onboarding);
+      setErrors({});
     }
   };
 
   const handleSave = async () => {
+    // Validate all numeric fields
+    const heightValid = validateInput("height", formData.height ?? 0);
+    const weightValid = validateInput("weight", formData.weight ?? 0);
+    const waterTargetValid = validateInput(
+      "waterTarget",
+      formData.waterTarget ?? 0
+    );
+    const ageValid = validateInput("age", formData.age ?? 0);
+
+    if (!heightValid || !weightValid || !waterTargetValid || !ageValid) {
+      toast.error("Please check your input values");
+      return;
+    }
+
     const success = await updateProfile(formData);
     if (success) {
       toast.success("Profile updated successfully!");
@@ -58,6 +107,10 @@ export default function ProfilePage() {
     field: keyof OnboardingData,
     value: string | number
   ) => {
+    if (typeof value === "number") {
+      validateInput(field, value);
+    }
+
     setFormData((prev) => ({
       ...prev,
       [field]: value,
@@ -161,14 +214,21 @@ export default function ProfilePage() {
               <div>
                 <p className="text-sm text-daiet-dark/60">Age</p>
                 {isEditing ? (
-                  <input
-                    type="number"
-                    value={formData.age || ""}
-                    onChange={(e) =>
-                      handleChange("age", Number(e.target.value))
-                    }
-                    className="w-full px-2 py-1 border rounded-md"
-                  />
+                  <div>
+                    <input
+                      type="number"
+                      value={formData.age || ""}
+                      onChange={(e) =>
+                        handleChange("age", Number(e.target.value))
+                      }
+                      min={validationRules.age.min}
+                      max={validationRules.age.max}
+                      className="w-full px-2 py-1 border rounded-md"
+                    />
+                    {errors.age && (
+                      <p className="text-red-500 text-sm mt-1">{errors.age}</p>
+                    )}
+                  </div>
                 ) : (
                   <p className="font-medium text-daiet-dark">
                     {userData?.onboarding?.age} years
@@ -182,14 +242,23 @@ export default function ProfilePage() {
               <div>
                 <p className="text-sm text-daiet-dark/60">Weight</p>
                 {isEditing ? (
-                  <input
-                    type="number"
-                    value={formData.weight || ""}
-                    onChange={(e) =>
-                      handleChange("weight", Number(e.target.value))
-                    }
-                    className="w-full px-2 py-1 border rounded-md"
-                  />
+                  <div>
+                    <input
+                      type="number"
+                      value={formData.weight || ""}
+                      onChange={(e) =>
+                        handleChange("weight", Number(e.target.value))
+                      }
+                      min={validationRules.weight.min}
+                      max={validationRules.weight.max}
+                      className="w-full px-2 py-1 border rounded-md"
+                    />
+                    {errors.weight && (
+                      <p className="text-red-500 text-sm mt-1">
+                        {errors.weight}
+                      </p>
+                    )}
+                  </div>
                 ) : (
                   <p className="font-medium text-daiet-dark">
                     {userData?.onboarding?.weight} kg
@@ -203,14 +272,23 @@ export default function ProfilePage() {
               <div>
                 <p className="text-sm text-daiet-dark/60">Height</p>
                 {isEditing ? (
-                  <input
-                    type="number"
-                    value={formData.height || ""}
-                    onChange={(e) =>
-                      handleChange("height", Number(e.target.value))
-                    }
-                    className="w-full px-2 py-1 border rounded-md"
-                  />
+                  <div>
+                    <input
+                      type="number"
+                      value={formData.height || ""}
+                      onChange={(e) =>
+                        handleChange("height", Number(e.target.value))
+                      }
+                      min={validationRules.height.min}
+                      max={validationRules.height.max}
+                      className="w-full px-2 py-1 border rounded-md"
+                    />
+                    {errors.height && (
+                      <p className="text-red-500 text-sm mt-1">
+                        {errors.height}
+                      </p>
+                    )}
+                  </div>
                 ) : (
                   <p className="font-medium text-daiet-dark">
                     {userData?.onboarding?.height} cm
@@ -224,14 +302,23 @@ export default function ProfilePage() {
               <div>
                 <p className="text-sm text-daiet-dark/60">Water Target</p>
                 {isEditing ? (
-                  <input
-                    type="number"
-                    value={formData.waterTarget || ""}
-                    onChange={(e) =>
-                      handleChange("waterTarget", Number(e.target.value))
-                    }
-                    className="w-full px-2 py-1 border rounded-md"
-                  />
+                  <div>
+                    <input
+                      type="number"
+                      value={formData.waterTarget || ""}
+                      onChange={(e) =>
+                        handleChange("waterTarget", Number(e.target.value))
+                      }
+                      min={validationRules.waterTarget.min}
+                      max={validationRules.waterTarget.max}
+                      className="w-full px-2 py-1 border rounded-md"
+                    />
+                    {errors.waterTarget && (
+                      <p className="text-red-500 text-sm mt-1">
+                        {errors.waterTarget}
+                      </p>
+                    )}
+                  </div>
                 ) : (
                   <p className="font-medium text-daiet-dark">
                     {userData?.onboarding?.waterTarget} ml
