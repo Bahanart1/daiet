@@ -4,10 +4,6 @@ export async function middleware(req: NextRequest) {
   try {
     const token = req.cookies.get('authToken')?.value;
     const { pathname } = req.nextUrl;
-    const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown';
-
-    console.log(`Request from IP: ${ip} to path: ${pathname}`);
-
     const isProtected =
       pathname.startsWith("/dashboard") ||
       pathname.startsWith("/profile") ||

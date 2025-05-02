@@ -4,6 +4,7 @@ import { useDelayedVisibility } from "@/hooks/useVisibility";
 import Link from "next/link";
 export default function LogPage({ onBack }: { onBack: () => void }) {
   const isVisible = useDelayedVisibility(300);
+
   return (
     <div className="w-full h-full flex flex-col items-center justify-center text-center bg-daiet-cream">
       <div className="w-full h-full flex flex-col items-center justify-center">

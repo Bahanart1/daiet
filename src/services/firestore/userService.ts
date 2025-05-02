@@ -39,7 +39,7 @@ export const registerUser = async (email: string, password: string, name: string
     await updateProfile(user, { displayName: name });
     const token = await getIdToken(user);
     Cookies.set("authToken", token, {
-      expires: 7,
+      expires: 1, // 1 day
       path: "/",
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax"
@@ -70,7 +70,7 @@ export const loginUser = async (email: string, password: string): Promise<{ succ
     const user = userCredential.user;
     const token = await getIdToken(user);
     Cookies.set("authToken", token, {
-      expires: 7, // 7 days
+      expires: 1, // 1 day
       path: "/",
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax"
@@ -107,7 +107,7 @@ export const loginWithGoogle = async () => {
     const token = await getIdToken(user);
 
     Cookies.set("authToken", token, {
-      expires: 7, // 7 days
+      expires: 1, // 1 day
       path: "/",
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax"

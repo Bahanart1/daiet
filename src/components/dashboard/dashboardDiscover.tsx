@@ -9,6 +9,7 @@ import {
   Plus,
   Minus,
   HeartHandshake,
+  Utensils,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { saveMood, getTodayMood } from "@/services/firestore/moodService";
@@ -16,8 +17,23 @@ import {
   saveWaterIntake,
   getTodayWaterIntake,
 } from "@/services/firestore/waterService";
+import {
+  addFoodEntry,
+  getTodayFoodIntake,
+} from "@/services/firestore/foodService";
 import { toast } from "sonner";
 import { useGetUser } from "@/hooks/useGetUser";
+
+interface FoodEntry {
+  name: string;
+  calories: number;
+  createdAt: Date;
+}
+
+interface FoodIntake {
+  foods: FoodEntry[];
+  totalCalories: number;
+}
 
 export default function DashboardDiscoverPage() {
   const { displayName, loading } = useDisplayName();
@@ -28,6 +44,12 @@ export default function DashboardDiscoverPage() {
   );
   const [waterAmount, setWaterAmount] = useState(0);
   const [waterLoading, setWaterLoading] = useState(true);
+  const [foodInput, setFoodInput] = useState("");
+  const [foodLoading, setFoodLoading] = useState(false);
+  const [todayFoodIntake, setTodayFoodIntake] = useState<FoodIntake>({
+    foods: [],
+    totalCalories: 0,
+  });
   const { userData } = useGetUser();
   useEffect(() => {
     const fetchTodayMood = async () => {
@@ -69,8 +91,18 @@ export default function DashboardDiscoverPage() {
       }
     };
 
+    const fetchTodayFood = async () => {
+      try {
+        const intake = await getTodayFoodIntake();
+        setTodayFoodIntake(intake as FoodIntake);
+      } catch (error) {
+        console.error("Error fetching today&apos;s food intake:", error);
+      }
+    };
+
     fetchTodayMood();
     fetchTodayWater();
+    fetchTodayFood();
   }, []);
 
   const handleMoodSelection = async (mood: string) => {
@@ -106,6 +138,32 @@ export default function DashboardDiscoverPage() {
     } catch (error) {
       console.error("Error saving water intake:", error);
       toast.error("Failed to save water intake. Please try again.");
+    }
+  };
+
+  const handleAddFood = async () => {
+    if (!foodInput.trim()) {
+      toast.error("Please enter a food name");
+      return;
+    }
+
+    setFoodLoading(true);
+    try {
+      const result = await addFoodEntry(foodInput);
+      if (result.success) {
+        toast.success("Food entry added successfully!");
+        setFoodInput("");
+        // Refresh food intake data
+        const intake = await getTodayFoodIntake();
+        setTodayFoodIntake(intake as FoodIntake);
+      } else {
+        toast.error(result.error || "Failed to add food entry");
+      }
+    } catch (error) {
+      console.error("Error adding food entry:", error);
+      toast.error("Failed to add food entry");
+    } finally {
+      setFoodLoading(false);
     }
   };
 
@@ -210,7 +268,7 @@ export default function DashboardDiscoverPage() {
             <Loader2 className="w-8 h-8 animate-spin " />
           </div>
         ) : (
-          <div className="bg-white rounded-xl p-4 shadow-sm">
+          <div className="bg-white rounded-xl p-4 shadow-sm h-fit">
             <div className="flex justify-between items-center mb-3">
               <h3 className="text-md font-medium text-daiet-dark">
                 Water Intake
@@ -229,12 +287,13 @@ export default function DashboardDiscoverPage() {
             <div className="flex items-center justify-between">
               <button
                 onClick={() =>
-                  handleAddWater((userData?.onboarding?.waterTarget ?? 1) / 10)
+                  handleAddWater(-(userData?.onboarding?.waterTarget ?? 1) / 10)
                 }
                 className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
               >
-                <Plus className="w-5 h-5 text-daiet-orange" />
+                <Minus className="w-5 h-5 text-daiet-orange" />
               </button>
+
               <div className="text-center">
                 <div className="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
                   <div
@@ -255,11 +314,11 @@ export default function DashboardDiscoverPage() {
               </div>
               <button
                 onClick={() =>
-                  handleAddWater(-(userData?.onboarding?.waterTarget ?? 1) / 10)
+                  handleAddWater((userData?.onboarding?.waterTarget ?? 1) / 10)
                 }
                 className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
               >
-                <Minus className="w-5 h-5 text-daiet-orange" />
+                <Plus className="w-5 h-5 text-daiet-orange" />
               </button>
             </div>
           </div>
@@ -268,9 +327,64 @@ export default function DashboardDiscoverPage() {
         <div className="bg-white rounded-xl p-4 shadow-sm">
           <h3 className="text-md font-medium text-daiet-dark mb-2">Calories</h3>
           <div className="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
-            <div className="bg-daiet-orange h-full w-[45%]"></div>
+            <div
+              className="bg-daiet-orange h-full"
+              style={{
+                width: `${Math.min(
+                  (todayFoodIntake.totalCalories / 2000) * 100,
+                  100
+                )}%`,
+              }}
+            ></div>
           </div>
-          <p className="text-sm text-gray-500 mt-1">820 / 1800 kcal</p>
+          <p className="text-sm text-gray-500 mt-1">
+            {todayFoodIntake.totalCalories} / 2000 kcal
+          </p>
+
+          <div className="mt-4">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={foodInput}
+                onChange={(e) => setFoodInput(e.target.value)}
+                placeholder="Enter food name"
+                className="flex-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-daiet-orange"
+                onKeyPress={(e) => e.key === "Enter" && handleAddFood()}
+              />
+              <button
+                onClick={handleAddFood}
+                disabled={foodLoading}
+                className="p-2 rounded-full bg-daiet-orange text-white hover:bg-daiet-green transition-colors disabled:opacity-50"
+              >
+                {foodLoading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <Utensils className="w-5 h-5" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {todayFoodIntake.foods.length > 0 && (
+            <div className="mt-4 max-h-[140px] overflow-y-auto">
+              <h4 className="text-sm font-medium text-daiet-dark mb-2 sticky top-0 bg-white">
+                Today&apos;s Foods
+              </h4>
+              <div className="space-y-2">
+                {todayFoodIntake.foods.map((food, index) => (
+                  <div
+                    key={index}
+                    className="flex justify-between items-center text-sm"
+                  >
+                    <span className="text-gray-600">{food.name}</span>
+                    <span className="text-daiet-orange">
+                      {food.calories} kcal
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -33,6 +33,28 @@ export function useChat() {
       });
 
       if (filteredData.length === 0) {
+        // If no messages for the requested date, find the most recent messages before that date
+        const previousMessages = data.filter(message => {
+          const messageDate = message.timestamp instanceof Date ? message.timestamp : message.timestamp.toDate();
+          return messageDate < startOfDay;
+        });
+
+        if (previousMessages.length > 0) {
+          // Get the most recent date from previous messages
+          const mostRecentDate = previousMessages.reduce((latest, message) => {
+            const messageDate = message.timestamp instanceof Date ? message.timestamp : message.timestamp.toDate();
+            return messageDate > latest ? messageDate : latest;
+          }, new Date(0));
+
+          // Filter messages from the most recent date
+          const mostRecentMessages = previousMessages.filter(message => {
+            const messageDate = message.timestamp instanceof Date ? message.timestamp : message.timestamp.toDate();
+            const messageDateStr = messageDate.toDateString();
+            return messageDateStr === mostRecentDate.toDateString();
+          });
+
+          return { messages: mostRecentMessages, hasMore: true };
+        }
         return { messages: [], hasMore: false };
       }
       return { messages: filteredData, hasMore: true };
