@@ -1,9 +1,24 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import { Toaster } from "sonner";
+
+const inter = Inter({ subsets: ["latin"] });
+
 export const metadata: Metadata = {
-  title: "DAIET",
-  description: "DAIET APP for DAIET",
+  title: "Daiet - Sağlıklı Yaşam Rehberi",
+  description: "Sağlıklı beslenme ve yaşam tarzı için kişisel rehberiniz",
+  icons: {
+    icon: [
+      { url: "/logo-notext.webp", type: "image/webp" },
+      { url: "/favicon.ico" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png" },
+      { url: "/apple-touch-icon-precomposed.png" },
+    ],
+  },
 };
 
 export default function RootLayout({
@@ -12,10 +27,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`antialiased`}>
-        {children}
-        <Toaster position="bottom-center" richColors closeButton />
+    <html lang="tr">
+      <body className={inter.className}>
+        <ErrorBoundary>
+          {children}
+          <Toaster position="bottom-center" richColors closeButton />
+        </ErrorBoundary>
       </body>
     </html>
   );
