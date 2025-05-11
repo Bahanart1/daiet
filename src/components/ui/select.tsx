@@ -9,12 +9,7 @@ interface SelectProps {
   className?: string;
 }
 
-export function Select({
-  value,
-  onValueChange,
-  children,
-  className = "",
-}: SelectProps) {
+export function Select({ value, children, className = "" }: SelectProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
