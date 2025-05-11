@@ -41,9 +41,11 @@ export default function OnboardingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     // Tüm form validasyonu
-    const validationErrors = validateForm(formData, onboardingValidationRules);
+    const validationErrors = validateForm(
+      formData as Record<string, string | number>,
+      onboardingValidationRules
+    );
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       toast.error("Lütfen form alanlarını kontrol edin");
