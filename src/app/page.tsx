@@ -51,8 +51,6 @@ export default function Home() {
       x: direction > 0 ? "-100%" : "100%",
     }),
   };
-
-  console.log("🔥 Firebase connected:", app.name);
   return (
     <div className="w-screen h-screen overflow-hidden relative bg-black text-white">
       <AnimatePresence mode="sync" custom={direction}>
