@@ -20,8 +20,8 @@ export const verifyToken = async (token: string): Promise<JWTPayload | null> => 
     const publicKey = await importX509(matchingKey, 'RS256');
     const { payload } = await jwtVerify(token, publicKey, {
       algorithms: ["RS256"],
-      issuer: "https://securetoken.google.com/" + process.env.FIREBASE_PROJECT_ID,
-      audience: process.env.FIREBASE_PROJECT_ID,
+      issuer: "https://securetoken.google.com/" + process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+      audience: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
     });
 
     return {
