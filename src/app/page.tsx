@@ -4,7 +4,6 @@ import IntroPage from "@/components/indexPage/introPage";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import LogPage from "@/components/indexPage/logPage";
-import { app } from "@/lib/firebase";
 
 export default function Home() {
   const [page, setPage] = useState(0);
