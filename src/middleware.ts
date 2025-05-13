@@ -82,8 +82,6 @@ export const config = {
     "/signup",
     "/api/:path*",
     "/onboarding/:path*",
-    "/session-expired",
-
-    "/((?!api|_next/static|_next/image|favicon.ico).*)",
+    "/session-expired"
   ],
 };
