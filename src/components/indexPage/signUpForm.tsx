@@ -17,7 +17,6 @@ export default function SignUpPage() {
     displayName: "",
   });
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -34,12 +33,10 @@ export default function SignUpPage() {
         form.displayName
       );
       if (result.success) {
-        setSuccess(true);
         toast.success(
-          "Sign up successful. Welcome to Daiet " + form.displayName
+          "Sign up successful! Please check your email to verify your account."
         );
-        router.push("/onboarding");
-        console.log(success);
+        router.push("/login");
         setForm({ email: "", password: "", displayName: "" });
       } else {
         setError(result.error || "Something went wrong. Try again.");

@@ -10,7 +10,6 @@ import Image from "next/image";
 export default function LoginPage() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const router = useRouter();
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -18,7 +17,6 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setError("");
     const result = await loginUser(form.email, form.password);
     if (result.success) {
       toast.success("Log In Success. Welcome back " + result.user?.displayName);
@@ -28,10 +26,7 @@ export default function LoginPage() {
         router.push("/onboarding");
       }
     } else {
-      setError(result.error || "Giriş başarısız.");
-      console.log(error);
-
-      toast.error("Something went wrong. Try again.");
+      toast.error(result.error || "Something went wrong. Try again.");
     }
     setLoading(false);
   };

@@ -1,10 +1,9 @@
 import("firebase/auth");
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, updateProfile, signOut } from "firebase/auth";
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, updateProfile, signOut,sendEmailVerification } from "firebase/auth";
 import { doc, setDoc, serverTimestamp, FieldValue, updateDoc, getDoc } from "firebase/firestore";
 import { db, auth } from "@/lib/firebase";
 import { getIdToken } from "firebase/auth";
 import Cookies from "js-cookie";
-
 export interface OnboardingData {
   gender: "male" | "female" | "other";
   height: number;
@@ -16,7 +15,6 @@ export interface OnboardingData {
   activityLevel: "low" | "moderate" | "high";
   dietPreference?: "vegetarian" | "vegan" | "omnivore";
 }
-
 interface UserData {
   email: string;
   createdAt: FieldValue;
@@ -24,27 +22,21 @@ interface UserData {
   onboardingCompleted: boolean;
   onboarding?: OnboardingData;
 }
-
 export const registerUser = async (email: string, password: string, name: string): Promise<{ success: boolean; error?: string }> => {
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
+    await sendEmailVerification(userCredential.user);
     const userData: UserData = {
       email: email,
       createdAt: serverTimestamp(),
       name: name,
       onboardingCompleted: false,
-
     };
     await updateProfile(user, { displayName: name });
-    const token = await getIdToken(user);
-    Cookies.set("authToken", token, {
-      expires: 1, // 1 day
-      path: "/",
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax"
-    });
     await setDoc(doc(db, "users", user.uid), userData);
+    await signOut(auth);
+    
     return { success: true };
   } catch (error: unknown) {
     let errorMessage = "An error occurred during registration";
@@ -58,26 +50,30 @@ export const registerUser = async (email: string, password: string, name: string
     return { success: false, error: errorMessage };
   }
 };
-
 export const saveOnboardingData = async (userId: string, data: OnboardingData) => {
   const userRef = doc(db, "users", userId);
   await updateDoc(userRef, { onboarding: data, onboardingCompleted: true });
 };
-
 export const loginUser = async (email: string, password: string): Promise<{ success: boolean; error?: string; user?: { displayName: string | null; onboardingCompleted?: boolean } }> => {
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
+    if (!user.emailVerified) {
+      await sendEmailVerification(user);
+      return { 
+        success: false, 
+        error: "Please verify your email address first. A new verification email has been sent." 
+      };
+    }
     const token = await getIdToken(user);
     Cookies.set("authToken", token, {
-      expires: 1, // 1 day
+      expires: 1,
       path: "/",
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax"
     });
     const userDoc = await getDoc(doc(db, "users", user.uid));
     const userData = userDoc.data() as UserData;
-
     return {
       success: true,
       user: {
@@ -97,7 +93,6 @@ export const loginUser = async (email: string, password: string): Promise<{ succ
     return { success: false, error: errorMessage };
   }
 };
-
 export const loginWithGoogle = async () => {
   const provider = new GoogleAuthProvider();
 
@@ -107,17 +102,15 @@ export const loginWithGoogle = async () => {
     const token = await getIdToken(user);
 
     Cookies.set("authToken", token, {
-      expires: 1, // 1 day
+      expires: 1,
       path: "/",
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax"
     });
 
-    // Get user document from Firestore
     const userDoc = await getDoc(doc(db, "users", user.uid));
     const userData = userDoc.data() as UserData;
 
-    // If user doesn't exist in Firestore, create their document
     if (!userDoc.exists()) {
       await setDoc(doc(db, "users", user.uid), {
         email: user.email,
