@@ -1,5 +1,5 @@
 "use client";
-import SignUpForm from "@/components/indexPage/signUpForm";
+import SignUpForm from "@/components/signUpForm";
 import ClientOnly from "@/components/ClientOnly";
 export default function SignUpPage() {
   return (
