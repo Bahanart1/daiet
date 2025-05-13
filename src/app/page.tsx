@@ -66,26 +66,7 @@ export default function Home() {
           {pages[page]}
         </motion.div>
       </AnimatePresence>
-      {/* <motion.div
-        className="fixed bottom-8 left-1/2 transform -translate-x-1/2 lg:flex space-x-4 z-10 hidden"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, ease: "easeInOut" }}
-      >
-        {pages.map((_, index) => (
-          <motion.button
-            key={index}
-            onClick={() => {
-              setDirection(index > page ? 1 : -1);
-              setPage(index);
-            }}
-            className={`w-3 h-3 rounded-full transition-colors duration-800 ${
-              page === index ? "bg-daiet-green" : "bg-daiet-green/40"
-            }`}
-            aria-label={`Go to page ${index + 1}`}
-          />
-        ))}
-      </motion.div> */}
+      {/**/}
     </div>
   );
 }
