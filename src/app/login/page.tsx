@@ -7,29 +7,60 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
+import { ErrorService } from "@/services/errorService";
+
 export default function LoginPage() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const result = await loginUser(form.email, form.password);
-    if (result.success) {
-      toast.success("Log In Success. Welcome back " + result.user?.displayName);
-      if (result.user?.onboardingCompleted) {
+    try {
+      const result = await loginUser(form.email, form.password);
+      if (result.success) {
+        toast.success(
+          "Log In Success. Welcome back " + result.user?.displayName
+        );
+        if (result.user?.onboardingCompleted) {
+          router.push("/dashboard");
+        } else {
+          router.push("/onboarding");
+        }
+      } else {
+        toast.error(result.error || "Something went wrong. Try again.");
+      }
+    } catch (error) {
+      const errorMessage = ErrorService.handleError(error, "Login");
+      toast.error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setLoading(true);
+    try {
+      const result = await loginWithGoogle();
+      if (result.success && result.user?.displayName) {
+        toast.success("Welcome " + result.user.displayName);
         router.push("/dashboard");
       } else {
-        router.push("/onboarding");
+        toast.error(result.error || "Google login failed");
       }
-    } else {
-      toast.error(result.error || "Something went wrong. Try again.");
+    } catch (error) {
+      const errorMessage = ErrorService.handleError(error, "Google Login");
+      toast.error(errorMessage);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
+
   const phrases = ["Welcome Back!", "Stay on track."];
   return (
     <div className="min-h-screen bg-daiet-cream flex flex-col lg:flex-row gap-2 items-center justify-center px-4">
@@ -37,7 +68,7 @@ export default function LoginPage() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="flex flex-col justify-center items-center gap-2 lg:mb-12"
+        className="flex flex-col justify-center items-center gap-2 lg:mb-12 lg:mx-32"
       >
         <Image
           src="/logo-notext.webp"
@@ -100,15 +131,7 @@ export default function LoginPage() {
           )}
         </button>
         <button
-          onClick={async () => {
-            const result = await loginWithGoogle();
-            if (result.success && result.user?.displayName) {
-              toast.success("Welcome " + result.user.displayName);
-              router.push("/dashboard");
-            } else {
-              toast.error(result.error);
-            }
-          }}
+          onClick={handleGoogleLogin}
           className={`bg-blue-500 text-white w-full py-2 rounded-md hover:bg-blue-600 transition cursor-pointer ${
             loading
               ? "opacity-50 cursor-not-allowed flex items-center justify-center"

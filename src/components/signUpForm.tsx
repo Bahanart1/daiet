@@ -22,14 +22,13 @@ export default function SignUpPage() {
   const [success, setSuccess] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const router = useRouter();
-
+  if (success) {
+  }
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-
     if (!form.displayName.trim()) {
       newErrors.displayName = "Name field cannot be empty";
     }
-
     if (!form.email.trim()) {
       newErrors.email = "Email field cannot be empty";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
@@ -257,7 +256,12 @@ export default function SignUpPage() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
     >
-      <div className="flex flex-col justify-center items-center gap-1 lg:mb-12">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="flex flex-col justify-center items-center gap-2 lg:mb-12"
+      >
         <Image
           src="/logo-notext.webp"
           className="w-24 h-24 object-cover"
@@ -278,59 +282,35 @@ export default function SignUpPage() {
             {phrase}
           </motion.p>
         ))}
-      </div>
-      <form onSubmit={handleSubmit} className="p-6 w-full max-w-md space-y-4">
-        <div className="space-y-2">
-          <input
-            type="text"
-            name="displayName"
-            placeholder="Name"
-            value={form.displayName}
-            onChange={handleChange}
-            required
-            className={`w-full px-4 py-2 border rounded-md ${
-              errors.displayName ? "border-red-500" : ""
-            }`}
-          />
-          {errors.displayName && (
-            <p className="text-red-500 text-sm">{errors.displayName}</p>
-          )}
-        </div>
-
-        <div className="space-y-2">
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            value={form.email}
-            onChange={handleChange}
-            required
-            className={`w-full px-4 py-2 border rounded-md ${
-              errors.email ? "border-red-500" : ""
-            }`}
-          />
-          {errors.email && (
-            <p className="text-red-500 text-sm">{errors.email}</p>
-          )}
-        </div>
-
-        <div className="space-y-2">
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            value={form.password}
-            onChange={handleChange}
-            required
-            className={`w-full px-4 py-2 border rounded-md ${
-              errors.password ? "border-red-500" : ""
-            }`}
-          />
-          {errors.password && (
-            <p className="text-red-500 text-sm">{errors.password}</p>
-          )}
-        </div>
-
+      </motion.div>
+      <form onSubmit={handleSubmit} className="py-6 w-full max-w-md space-y-4">
+        <input
+          type="text"
+          name="displayName"
+          placeholder="Name"
+          value={form.displayName}
+          onChange={handleChange}
+          required
+          className="w-full px-4 py-2 border rounded-md"
+        />
+        <input
+          type="email"
+          name="email"
+          placeholder="Email"
+          value={form.email}
+          onChange={handleChange}
+          required
+          className="w-full px-4 py-2 border rounded-md"
+        />
+        <input
+          type="password"
+          name="password"
+          placeholder="Password"
+          value={form.password}
+          onChange={handleChange}
+          required
+          className="w-full px-4 py-2 border rounded-md"
+        />
         <button
           type="submit"
           disabled={loading}
