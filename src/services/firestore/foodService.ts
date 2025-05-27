@@ -35,9 +35,7 @@ export const addFoodEntry = async (input: string): Promise<{ success: boolean; e
 
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed to get calorie information");
-
         const response = data.result.trim();
-        console.log("OpenAI Response:", response); // Debug log
 
         if (response === "0") {
           resolve({ success: false, error: "Bu yemeği bulamadım. Lütfen başka bir yemek ismi girin." });

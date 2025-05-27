@@ -56,6 +56,14 @@ export const saveOnboardingData = async (userId: string, data: OnboardingData) =
 };
 export const loginUser = async (email: string, password: string): Promise<{ success: boolean; error?: string; user?: { displayName: string | null; onboardingCompleted?: boolean } }> => {
   try {
+    // Password validation
+    if (password.length < 8) {
+      return { success: false, error: "Password must be at least 8 characters long" };
+    }
+    if (!/[a-zA-Z]/.test(password)) {
+      return { success: false, error: "Password must contain at least one letter" };
+    }
+
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
     if (!user.emailVerified) {
@@ -83,12 +91,21 @@ export const loginUser = async (email: string, password: string): Promise<{ succ
     };
   } catch (error: unknown) {
     let errorMessage = "An error occurred during login";
-    if (error instanceof Error && 'code' in error && error.code === "auth/invalid-email") {
-      errorMessage = "Invalid email address";
-    } else if (error instanceof Error && 'code' in error && error.code === "auth/wrong-password") {
-      errorMessage = "Wrong password";
-    } else if (error instanceof Error && 'code' in error && error.code === "auth/user-not-found") {
-      errorMessage = "User not found";
+    if (error instanceof Error && 'code' in error) {
+      switch (error.code) {
+        case "auth/invalid-email":
+          errorMessage = "Invalid email address";
+          break;
+        case "auth/wrong-password":
+          errorMessage = "Wrong password";
+          break;
+        case "auth/user-not-found":
+          errorMessage = "User not found";
+          break;
+        case "auth/missing-password":
+          errorMessage = "Password is required";
+          break;
+      }
     }
     return { success: false, error: errorMessage };
   }

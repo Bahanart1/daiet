@@ -1,18 +1,12 @@
 import { useDisplayName } from "@/hooks/useDisplayName";
 import {
   Loader2,
-  Smile,
-  Frown,
-  Meh,
-  Angry,
   RefreshCw,
-  Plus,
-  Minus,
   HeartHandshake,
+  GlassWater,
   Utensils,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { saveMood, getTodayMood } from "@/services/firestore/moodService";
 import {
   saveWaterIntake,
   getTodayWaterIntake,
@@ -37,49 +31,16 @@ interface FoodIntake {
 
 export default function DashboardDiscoverPage() {
   const { displayName, loading } = useDisplayName();
-  const [todayMood, setTodayMood] = useState<string | null>(null);
-  const [moodLoading, setMoodLoading] = useState(true);
-  const [showMoodSelection, setShowMoodSelection] = useState<boolean | null>(
-    null
-  );
   const [waterAmount, setWaterAmount] = useState(0);
   const [waterLoading, setWaterLoading] = useState(true);
   const [foodInput, setFoodInput] = useState("");
-  const [foodLoading, setFoodLoading] = useState(false);
+  const [foodLoading, setFoodLoading] = useState(true);
   const [todayFoodIntake, setTodayFoodIntake] = useState<FoodIntake>({
     foods: [],
     totalCalories: 0,
   });
   const { userData } = useGetUser();
   useEffect(() => {
-    const fetchTodayMood = async () => {
-      try {
-        const savedMoodData = localStorage.getItem("daietMood");
-        if (savedMoodData) {
-          const parsed = JSON.parse(savedMoodData);
-          const today = new Date().toDateString();
-          if (parsed.date === today) {
-            setTodayMood(parsed.mood);
-            setShowMoodSelection(false);
-            setMoodLoading(false);
-            return;
-          }
-        }
-        const mood = await getTodayMood();
-        if (mood?.mood) {
-          setTodayMood(mood.mood);
-          setShowMoodSelection(false);
-        } else {
-          setTodayMood(null);
-          setShowMoodSelection(true);
-        }
-      } catch (error) {
-        console.error("Error fetching today's mood:", error);
-      } finally {
-        setMoodLoading(false);
-      }
-    };
-
     const fetchTodayWater = async () => {
       try {
         const amount = await getTodayWaterIntake();
@@ -97,35 +58,14 @@ export default function DashboardDiscoverPage() {
         setTodayFoodIntake(intake as FoodIntake);
       } catch (error) {
         console.error("Error fetching today&apos;s food intake:", error);
+      } finally {
+        setFoodLoading(false);
       }
     };
 
-    fetchTodayMood();
     fetchTodayWater();
     fetchTodayFood();
-  }, []);
-
-  const handleMoodSelection = async (mood: string) => {
-    try {
-      await saveMood(mood);
-      localStorage.setItem(
-        "daietMood",
-        JSON.stringify({ mood, date: new Date().toDateString() })
-      );
-      setTodayMood(mood);
-      setShowMoodSelection(false);
-      toast.success("Mood recorded successfully!");
-    } catch (error) {
-      console.error("Error saving mood:", error);
-      toast.error("Failed to save mood. Please try again.");
-    }
-  };
-
-  const handleRefreshMood = () => {
-    setShowMoodSelection(true);
-    setTodayMood(null);
-  };
-
+  }, [userData?.uid]);
   const handleAddWater = async (amount: number) => {
     try {
       if (waterAmount + amount < 0) {
@@ -166,7 +106,6 @@ export default function DashboardDiscoverPage() {
       setFoodLoading(false);
     }
   };
-
   return (
     <div className="w-full bg-daiet-cream p-6 space-y-6">
       {loading ? (
@@ -179,71 +118,6 @@ export default function DashboardDiscoverPage() {
           <HeartHandshake className="w-8 h-8 ml-2 text-daiet-orange" />
         </div>
       )}
-
-      {!moodLoading && (!todayMood || showMoodSelection) && (
-        <div className="bg-white rounded-xl p-4 shadow-sm space-y-2">
-          <h2 className="text-xl font-bold text-center text-daiet-dark">
-            How was your day?
-          </h2>
-          <div className="md:flex items-center text-center justify-center gap-12">
-            <button
-              onClick={() => handleMoodSelection("angry")}
-              className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
-            >
-              <Angry className="w-7 h-7 md:w-10 md:h-10 text-red-500" />
-            </button>
-            <button
-              onClick={() => handleMoodSelection("sad")}
-              className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
-            >
-              <Frown className="w-7 h-7 md:w-10 md:h-10 text-red-500" />
-            </button>
-            <button
-              onClick={() => handleMoodSelection("neutral")}
-              className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
-            >
-              <Meh className="w-7 h-7 md:w-10 md:h-10 text-orange-500" />
-            </button>
-            <button
-              onClick={() => handleMoodSelection("happy")}
-              className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
-            >
-              <Smile className="w-7 h-7 md:w-10 md:h-10 text-green-500" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {todayMood && !showMoodSelection && (
-        <div className="bg-white rounded-xl p-4 shadow-sm space-y-2">
-          <div className="flex justify-between items-center">
-            <h2 className="text-xl font-bold text-center text-daiet-dark">
-              Today&apos;s Mood
-            </h2>
-            <button
-              onClick={handleRefreshMood}
-              className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
-            >
-              <RefreshCw className="w-5 h-5 text-daiet-orange" />
-            </button>
-          </div>
-          <div className="flex justify-center">
-            {todayMood === "angry" && (
-              <Angry className="w-10 h-10 text-red-500" />
-            )}
-            {todayMood === "sad" && (
-              <Frown className="w-10 h-10 text-red-500" />
-            )}
-            {todayMood === "neutral" && (
-              <Meh className="w-10 h-10 text-orange-500" />
-            )}
-            {todayMood === "happy" && (
-              <Smile className="w-10 h-10 text-green-500" />
-            )}
-          </div>
-        </div>
-      )}
-
       <div className="bg-white rounded-xl p-4 shadow-sm space-y-2">
         <h2 className="text-lg font-medium text-daiet-dark">
           Today&apos;s Summary
@@ -269,121 +143,132 @@ export default function DashboardDiscoverPage() {
           </div>
         ) : (
           <div className="bg-white rounded-xl p-4 shadow-sm h-fit">
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="text-md font-medium text-daiet-dark">
-                Water Intake
-              </h3>
+            <h3 className="text-md font-medium text-daiet-dark mb-2">
+              Water Intake
+            </h3>
+            <div className="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
+              <div
+                className="bg-daiet-green h-full"
+                style={{
+                  width: `${Math.min(
+                    (waterAmount / (userData?.onboarding?.waterTarget || 1)) *
+                      100,
+                    100
+                  )}%`,
+                }}
+              ></div>
+            </div>
+            <p className="text-sm text-gray-500 mt-1">
+              {waterAmount} / {userData?.onboarding?.waterTarget} ml
+            </p>
+
+            <div className="flex items-center justify-between mt-4">
+              <button
+                onClick={() => handleAddWater(200)}
+                className="flex flex-col items-center p-2 rounded-lg bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
+              >
+                <GlassWater className="w-4 h-4 text-daiet-orange" />
+                <span className="text-xs mt-1">200ml</span>
+              </button>
+
+              <button
+                onClick={() => handleAddWater(250)}
+                className="flex flex-col items-center p-2 rounded-lg bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
+              >
+                <GlassWater className="w-5 h-5 text-daiet-orange" />
+                <span className="text-xs mt-1">250ml</span>
+              </button>
+
+              <button
+                onClick={() => handleAddWater(300)}
+                className="flex flex-col items-center p-2 rounded-lg bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
+              >
+                <GlassWater className="w-6 h-6 text-daiet-orange" />
+                <span className="text-xs mt-1">300ml</span>
+              </button>
+
               <button
                 onClick={() => {
                   toast.error("Water intake reset!");
                   setWaterAmount(0);
                 }}
-                className="bg-daiet-orange text-white p-2 rounded-full"
+                className="flex flex-col items-center p-2 rounded-lg bg-daiet-orange hover:bg-daiet-orange/80 transition-colors"
               >
-                <RefreshCw className="w-4 h-4 text-white" />
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() =>
-                  handleAddWater(-(userData?.onboarding?.waterTarget ?? 1) / 10)
-                }
-                className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
-              >
-                <Minus className="w-5 h-5 text-daiet-orange" />
-              </button>
-
-              <div className="text-center">
-                <div className="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
-                  <div
-                    className="bg-daiet-green h-full"
-                    style={{
-                      width: `${Math.min(
-                        (waterAmount /
-                          (userData?.onboarding?.waterTarget || 1)) *
-                          100,
-                        100
-                      )}%`,
-                    }}
-                  ></div>
-                </div>
-                <p className="text-sm text-gray-500 mt-1">
-                  {waterAmount} / {userData?.onboarding?.waterTarget} ml
-                </p>
-              </div>
-              <button
-                onClick={() =>
-                  handleAddWater((userData?.onboarding?.waterTarget ?? 1) / 10)
-                }
-                className="p-2 rounded-full bg-daiet-cream hover:bg-daiet-orange/20 transition-colors"
-              >
-                <Plus className="w-5 h-5 text-daiet-orange" />
+                <RefreshCw className="w-5 h-5 text-white" />
+                <span className="text-xs mt-1 text-white">Reset</span>
               </button>
             </div>
           </div>
         )}
 
         <div className="bg-white rounded-xl p-4 shadow-sm">
-          <h3 className="text-md font-medium text-daiet-dark mb-2">Calories</h3>
-          <div className="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
-            <div
-              className="bg-daiet-orange h-full"
-              style={{
-                width: `${Math.min(
-                  (todayFoodIntake.totalCalories / 2000) * 100,
-                  100
-                )}%`,
-              }}
-            ></div>
-          </div>
-          <p className="text-sm text-gray-500 mt-1">
-            {todayFoodIntake.totalCalories} / 2000 kcal
-          </p>
-
-          <div className="mt-4">
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                value={foodInput}
-                onChange={(e) => setFoodInput(e.target.value)}
-                placeholder="Enter food name"
-                className="flex-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-daiet-orange"
-                onKeyPress={(e) => e.key === "Enter" && handleAddFood()}
-              />
-              <button
-                onClick={handleAddFood}
-                disabled={foodLoading}
-                className="p-2 rounded-full bg-daiet-orange text-white hover:bg-daiet-green transition-colors disabled:opacity-50"
-              >
-                {foodLoading ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : (
-                  <Utensils className="w-5 h-5" />
-                )}
-              </button>
+          {foodLoading ? (
+            <div className="text-2xl text-daiet-orange flex justify-center items-center">
+              <Loader2 className="w-8 h-8 animate-spin " />
             </div>
-          </div>
-
-          {todayFoodIntake.foods.length > 0 && (
-            <div className="mt-4 max-h-[140px] overflow-y-auto">
-              <h4 className="text-sm font-medium text-daiet-dark mb-2 sticky top-0 bg-white">
-                Today&apos;s Foods
-              </h4>
-              <div className="space-y-2">
-                {todayFoodIntake.foods.map((food, index) => (
-                  <div
-                    key={index}
-                    className="flex justify-between items-center text-sm"
-                  >
-                    <span className="text-gray-600">{food.name}</span>
-                    <span className="text-daiet-orange">
-                      {food.calories} kcal
-                    </span>
-                  </div>
-                ))}
+          ) : (
+            <>
+              <h3 className="text-md font-medium text-daiet-dark mb-2">
+                Calories
+              </h3>
+              <div className="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
+                <div
+                  className="bg-daiet-orange h-full"
+                  style={{
+                    width: `${Math.min(
+                      (todayFoodIntake.totalCalories / 2000) * 100,
+                      100
+                    )}%`,
+                  }}
+                ></div>
               </div>
-            </div>
+              <p className="text-sm text-gray-500 mt-1">
+                {todayFoodIntake.totalCalories} / 2000 kcal
+              </p>
+              <div className="mt-4">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={foodInput}
+                    onChange={(e) => setFoodInput(e.target.value)}
+                    placeholder="Enter food name"
+                    className="flex-1 md:px-3 px-2 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-daiet-orange"
+                    onKeyPress={(e) => e.key === "Enter" && handleAddFood()}
+                  />
+                  <button
+                    onClick={handleAddFood}
+                    disabled={foodLoading}
+                    className="p-2 rounded-full bg-daiet-orange text-white hover:bg-daiet-green transition-colors disabled:opacity-50"
+                  >
+                    {foodLoading ? (
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    ) : (
+                      <Utensils className="md:w-5 md:h-5 w-3 h-3" />
+                    )}
+                  </button>
+                </div>
+              </div>
+              {todayFoodIntake.foods.length > 0 && (
+                <div className="mt-4 max-h-[140px] overflow-y-auto">
+                  <h4 className="text-sm font-medium text-daiet-dark mb-2 sticky top-0 bg-white">
+                    Today&apos;s Foods
+                  </h4>
+                  <div className="space-y-2">
+                    {todayFoodIntake.foods.map((food, index) => (
+                      <div
+                        key={index}
+                        className="flex justify-between items-center text-sm"
+                      >
+                        <span className="text-gray-600">{food.name}</span>
+                        <span className="text-daiet-orange">
+                          {food.calories} kcal
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

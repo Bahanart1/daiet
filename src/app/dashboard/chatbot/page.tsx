@@ -64,23 +64,83 @@ export default function ChatbotPage() {
   };
 
   const handleFetchData = async () => {
-    let dateToFetch: Date;
-    if (!currentDate) {
-      // If no date is set, fetch today's messages
-      dateToFetch = new Date();
-    } else {
-      // If a date is set, fetch the previous day
-      dateToFetch = new Date(currentDate);
-      dateToFetch.setDate(dateToFetch.getDate() - 1);
-    }
+    try {
+      let dateToFetch: Date;
+      if (!currentDate) {
+        dateToFetch = new Date();
+      } else {
+        dateToFetch = new Date(currentDate);
+        dateToFetch.setDate(dateToFetch.getDate() - 1);
+      }
 
-    const { messages: newMessages, hasMore } = await fetchMessages(dateToFetch);
+      let attempts = 0;
+      const maxAttempts = 30;
+      let foundMessages = false;
 
-    if (hasMore) {
-      setFetchedData((prevData) => [...newMessages, ...prevData]);
-      setCurrentDate(dateToFetch);
-    } else {
-      toast.info("Daha eski mesaj bulunamadı");
+      while (!foundMessages && attempts < maxAttempts) {
+        try {
+          const result = await fetchMessages(dateToFetch);
+          
+          // Check if result exists and has messages property
+          if (!result) {
+            console.error("Failed to fetch messages: No result returned");
+            toast.error("Mesajlar yüklenirken bir hata oluştu");
+            break;
+          }
+          
+          const { messages: newMessages, hasMore } = result;
+
+          if (newMessages && newMessages.length > 0) {
+            foundMessages = true;
+            const uniqueNewMessages = newMessages.filter((newMsg) => {
+              return !fetchedData.some((existingMsg) => {
+                const existingTimestamp =
+                  existingMsg.timestamp instanceof Date
+                    ? existingMsg.timestamp
+                    : existingMsg.timestamp instanceof Timestamp
+                    ? existingMsg.timestamp.toDate()
+                    : new Date(existingMsg.timestamp || "");
+
+                const newTimestamp =
+                  newMsg.timestamp instanceof Date
+                    ? newMsg.timestamp
+                    : newMsg.timestamp instanceof Timestamp
+                    ? newMsg.timestamp.toDate()
+                    : new Date(newMsg.timestamp || "");
+
+                return (
+                  existingMsg.text === newMsg.text &&
+                  existingMsg.from === newMsg.from &&
+                  existingTimestamp.getTime() === newTimestamp.getTime()
+                );
+              });
+            });
+
+            setFetchedData((prevData) => [...uniqueNewMessages, ...prevData]);
+            setCurrentDate(dateToFetch);
+            break;
+          }
+
+          // If no messages found and we've reached the limit of hasMore being false
+          if (!hasMore) {
+            break;
+          }
+
+          dateToFetch.setDate(dateToFetch.getDate() - 1);
+          attempts++;
+        } catch (innerError) {
+          console.error("Error in message fetch attempt:", innerError);
+          attempts++;
+          // Continue to next attempt
+        }
+      }
+
+      if (!foundMessages) {
+        toast.info("Daha eski mesaj bulunamadı");
+      }
+    } catch (error) {
+      console.error("Error in handleFetchData:", error);
+      toast.error("Mesajlar yüklenirken bir hata oluştu");
     }
   };
 

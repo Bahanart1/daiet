@@ -7,6 +7,7 @@ import { db } from '@/lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 
 interface UserData {
+  uid: string;
   email: string;
   name: string;
   onboardingCompleted: boolean;

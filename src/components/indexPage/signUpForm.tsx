@@ -140,7 +140,6 @@ export default function SignUpPage() {
             const result = await loginWithGoogle();
             if (result.success && result.user?.displayName) {
               toast.success("Welcome " + result.user.displayName);
-              router.push("/dashboard");
             } else {
               toast.error(result.error);
             }

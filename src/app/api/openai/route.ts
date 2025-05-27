@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/utils/jwt";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getFirestore } from "firebase-admin/firestore";
+import { adminApp } from "@/lib/firebase-admin";
 
 export async function POST(req: NextRequest) {
   try {
@@ -19,16 +19,15 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
-
-    // Get user data from Firestore
-    const userDoc = await getDoc(doc(db, "users", decodedToken.userId));
-    if (!userDoc.exists()) {
+    const adminDb = getFirestore(adminApp);
+    const userDoc = await adminDb.collection("users").doc(decodedToken.userId).get();
+    if (!userDoc.exists) {
       return NextResponse.json(
         { error: "Kullanıcı bulunamadı" },
         { status: 404 }
       );
     }
-    const userData = userDoc.data();
+    const userData = userDoc.data() || {};
 
     const { message } = await req.json();
     if (!message || typeof message !== 'string') {
@@ -59,12 +58,12 @@ export async function POST(req: NextRequest) {
 - Gıda karşılaştırmaları
 - Besin değerleri
 - Su tüketimi ve öğün saatleri
-kullanıcının cinsiyeti: ${userData.onboarding?.gender}
-kullanıcının ağırlığı: ${userData.onboarding?.weight}
-kullanıcının boyu: ${userData.onboarding?.height}
-kullanıcının amacı: ${userData.onboarding?.goal}
-kullanıcının aktivitesi: ${userData.onboarding?.activity}
-kullanıcının yaşı: ${userData.onboarding?.age}
+kullanıcının cinsiyeti: ${userData.onboarding?.gender || 'Belirtilmemiş'}
+kullanıcının ağırlığı: ${userData.onboarding?.weight || 'Belirtilmemiş'}
+kullanıcının boyu: ${userData.onboarding?.height || 'Belirtilmemiş'}
+kullanıcının amacı: ${userData.onboarding?.goal || 'Belirtilmemiş'}
+kullanıcının aktivitesi: ${userData.onboarding?.activity || 'Belirtilmemiş'}
+kullanıcının yaşı: ${userData.onboarding?.age || 'Belirtilmemiş'}
  buna göre kullanıcının günlük kalori ihtiyacını hesapla.
 ` },
           { role: "user", content: message }
@@ -80,21 +79,18 @@ kullanıcının yaşı: ${userData.onboarding?.age}
         { status: response.status }
       );
     }
-
     const data = await response.json();
-    
     if (!data.choices?.[0]?.message?.content) {
       return NextResponse.json(
         { error: "OpenAI'den yanıt alınamadı" },
         { status: 500 }
       );
     }
-
     return NextResponse.json({ result: data.choices[0].message.content });
   } catch (error) {
     console.error("API Hatası:", error);
     return NextResponse.json(
-      { error: "Sunucu hatası" },
+      { error: "Sunucu hatası" + (error instanceof Error ? error.message : String(error)) },
       { status: 500 }
     );
   }
