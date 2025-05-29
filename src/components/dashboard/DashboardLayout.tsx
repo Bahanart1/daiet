@@ -1,10 +1,10 @@
 import { ReactNode } from "react";
-import DashboardSideBar from "./dashboardSideBar";
+import DashboardNavbar from "./dashboardNavbar";
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex">
-      <DashboardSideBar />
-      <main className="flex-1">{children}</main>
-    </div>
+    <>
+      <DashboardNavbar />
+      <main className="overflow-auto p-4">{children}</main>
+    </>
   );
 }

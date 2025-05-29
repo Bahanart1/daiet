@@ -1,9 +1,10 @@
 import("firebase/auth");
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, updateProfile, signOut,sendEmailVerification } from "firebase/auth";
-import { doc, setDoc, serverTimestamp, FieldValue, updateDoc, getDoc } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp, FieldValue, updateDoc, getDoc, Timestamp } from "firebase/firestore";
 import { db, auth } from "@/lib/firebase";
 import { getIdToken } from "firebase/auth";
 import Cookies from "js-cookie";
+import dayjs from "dayjs";
 export interface OnboardingData {
   gender: "male" | "female" | "other";
   height: number;
@@ -172,5 +173,80 @@ export const updateUserProfile = async (userId: string, data: Partial<Onboarding
       errorMessage = error.message;
     }
     return { success: false, error: errorMessage };
+  }
+};
+
+interface CalorieGoalData {
+  value: number;
+  lastCalculatedAt: Timestamp;
+}
+
+/**
+ * Saves the user's calorie goal to Firebase
+ */
+export const saveCalorieGoal = async (calorieGoal: number): Promise<{ success: boolean; error?: string }> => {
+  try {
+    // Check if user is authenticated
+    const user = auth.currentUser;
+    if (!user) {
+      console.error("Cannot save calorie goal: User not authenticated");
+      return { success: false, error: "User not authenticated" };
+    }
+
+    const userRef = doc(db, "users", user.uid);
+    const calorieData: CalorieGoalData = {
+      value: calorieGoal,
+      lastCalculatedAt: Timestamp.now()
+    };
+
+    await updateDoc(userRef, { calorieGoal: calorieData });
+    return { success: true };
+  } catch (error) {
+    console.error("Error saving calorie goal:", error);
+    return { success: false, error: "Failed to save calorie goal" };
+  }
+};
+
+/**
+ * Gets the user's calorie goal from Firebase
+ * Returns the goal and whether it needs recalculation (older than 7 days)
+ */
+export const getCalorieGoal = async (): Promise<{ 
+  calorieGoal: number; 
+  needsRecalculation: boolean;
+  error?: string;
+}> => {
+  try {
+    // Check if user is authenticated
+    const user = auth.currentUser;
+    if (!user) {
+      console.error("Cannot get calorie goal: User not authenticated");
+      return { calorieGoal: 0, needsRecalculation: true, error: "User not authenticated" };
+    }
+
+    const userRef = doc(db, "users", user.uid);
+    const userDoc = await getDoc(userRef);
+    const userData = userDoc.data();
+
+    if (userData && userData.calorieGoal) {
+      const calorieData = userData.calorieGoal as CalorieGoalData;
+      const lastCalculatedDate = dayjs(calorieData.lastCalculatedAt.toDate());
+      const today = dayjs();
+      const daysSinceLastCalculation = today.diff(lastCalculatedDate, 'day');
+      
+      // Check if it's been more than 7 days since the last calculation
+      const needsRecalculation = daysSinceLastCalculation >= 7;
+      
+      return { 
+        calorieGoal: calorieData.value, 
+        needsRecalculation 
+      };
+    } else {
+      // No calorie goal found, needs calculation
+      return { calorieGoal: 0, needsRecalculation: true };
+    }
+  } catch (error) {
+    console.error("Error getting calorie goal:", error);
+    return { calorieGoal: 0, needsRecalculation: true, error: "Failed to get calorie goal" };
   }
 };

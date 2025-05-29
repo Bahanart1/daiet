@@ -122,4 +122,56 @@ export const getTodayFoodIntake = async () => {
       }
     });
   });
-}; 
+};
+
+/**
+ * Deletes a food entry by its index from today's food intake
+ * @param index The index of the food entry to delete
+ * @returns Promise with success status and optional error message
+ */
+export const deleteFoodEntry = async (index: number): Promise<{ success: boolean; error?: string }> => {
+  try {
+    // Check if user is authenticated
+    const user = auth.currentUser;
+    if (!user) {
+      console.error("Cannot delete food entry: User not authenticated");
+      return { success: false, error: "User not authenticated" };
+    }
+
+    const today = dayjs().format("YYYY-MM-DD");
+    const userRef = doc(db, "users", user.uid);
+    const dailyIntakeRef = doc(userRef, "dailyIntake", today);
+    const dailyIntakeDoc = await getDoc(dailyIntakeRef);
+
+    if (!dailyIntakeDoc.exists()) {
+      return { success: false, error: "No food entries found for today" };
+    }
+
+    const data = dailyIntakeDoc.data();
+    const foods = data.foods || [];
+
+    // Check if the index is valid
+    if (index < 0 || index >= foods.length) {
+      return { success: false, error: "Invalid food entry index" };
+    }
+
+    // Get the food entry to delete
+    const foodToDelete = foods[index];
+    const caloriesRemoved = foodToDelete.calories;
+
+    // Remove the food entry from the array
+    const updatedFoods = [...foods.slice(0, index), ...foods.slice(index + 1)];
+    const updatedTotalCalories = (data.totalCalories || 0) - caloriesRemoved;
+
+    // Update the document
+    await updateDoc(dailyIntakeRef, {
+      foods: updatedFoods,
+      totalCalories: updatedTotalCalories,
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error("Error deleting food entry:", error);
+    return { success: false, error: "Failed to delete food entry" };
+  }
+};

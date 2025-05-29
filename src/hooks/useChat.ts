@@ -105,10 +105,12 @@ export function useChat() {
   const handleSend = async () => {
     if (!input.trim()) return; 
     const userMsg = { from: "user", text: input };
+    console.log(userMsg);
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setIsLoading(true);
     const { success, result, error } = await sendChatMessage(input);
+    
     const aiMsg = {
       from: "ai",
       text: success ? result || "Cevap alınamadı" : error || "Hata oluştu",

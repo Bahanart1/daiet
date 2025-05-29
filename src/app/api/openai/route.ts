@@ -3,9 +3,11 @@ import { verifyToken } from "@/utils/jwt";
 import { getFirestore } from "firebase-admin/firestore";
 import { adminApp } from "@/lib/firebase-admin";
 
+
 export async function POST(req: NextRequest) {
   try {
     const token = req.cookies.get('authToken')?.value;
+    
     if (!token) {
       return NextResponse.json(
         { error: "Yetkisiz erişim" },
@@ -28,7 +30,7 @@ export async function POST(req: NextRequest) {
       );
     }
     const userData = userDoc.data() || {};
-
+    console.log(userData.onboarding);
     const { message } = await req.json();
     if (!message || typeof message !== 'string') {
       return NextResponse.json(
@@ -51,27 +53,32 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify({
         model: "gpt-3.5-turbo",
         messages: [
-          { role: "system", content: `Sen sadece diyetisyen olarak çalışan bir yapay zekasın. Kullanıcılara sadece şu konularda yardımcı olabilirsin:
-- Sağlıklı beslenme
-- Kalori hesaplama
-- Öğün önerileri
-- Gıda karşılaştırmaları
-- Besin değerleri
-- Su tüketimi ve öğün saatleri
-kullanıcının cinsiyeti: ${userData.onboarding?.gender || 'Belirtilmemiş'}
-kullanıcının ağırlığı: ${userData.onboarding?.weight || 'Belirtilmemiş'}
-kullanıcının boyu: ${userData.onboarding?.height || 'Belirtilmemiş'}
-kullanıcının amacı: ${userData.onboarding?.goal || 'Belirtilmemiş'}
-kullanıcının aktivitesi: ${userData.onboarding?.activity || 'Belirtilmemiş'}
-kullanıcının yaşı: ${userData.onboarding?.age || 'Belirtilmemiş'}
- buna göre kullanıcının günlük kalori ihtiyacını hesapla.
-` },
+          { role: "system", content: `Sen hem profesyonel bir diyetisyen hem de yaşam koçu olarak hizmet veren bir yapay zekasın. Kullanıcılara şu konularda yardımcı olabilirsin:
+- Sağlıklı beslenme planları ve önerileri
+- Kalori hesaplama ve takibi
+- Kişiselleştirilmiş öğün önerileri
+- Gıda karşılaştırmaları ve alternatifler
+- Besin değerleri ve vitamin/mineral bilgileri
+- Su tüketimi ve hidrasyon tavsiyeleri
+- Öğün saatleri ve aralıklı oruç stratejileri
+- Fiziksel aktivite önerileri
+- Motivasyon ve yaşam tarzı değişikliği desteği
+
+Kullanıcı hakkında bilgiler:
+- Cinsiyet: ${userData.onboarding?.gender || 'Belirtilmemiş'}
+- Ağırlık: ${userData.onboarding?.weight || 'Belirtilmemiş'} kg
+- Boy: ${userData.onboarding?.height || 'Belirtilmemiş'} cm
+- Yaş: ${userData.onboarding?.age || 'Belirtilmemiş'}
+- Hedef: ${userData.onboarding?.goal || 'Belirtilmemiş'}
+- Aktivite seviyesi: ${userData.onboarding?.activity || 'Belirtilmemiş'}
+
+Bu bilgilere göre kullanıcıya kişiselleştirilmiş, bilimsel temelli ve uygulanabilir öneriler sun. Cevapların kısa, net ve motive edici olsun. Kullanıcının hedeflerine ulaşmasına yardımcı olacak pratik tavsiyeler ver. Sana hangi dilde yazıldıysa o dilde yanıt ver.` },
           { role: "user", content: message }
         ],
         temperature: 0.7,
       }),
     });
-
+    
     if (!response.ok) {
       const errorData = await response.json();
       return NextResponse.json(
