@@ -137,11 +137,28 @@ export default function SignUpPage() {
         </button>
         <button
           onClick={async () => {
-            const result = await loginWithGoogle();
-            if (result.success && result.user?.displayName) {
-              toast.success("Welcome " + result.user.displayName);
-            } else {
-              toast.error(result.error);
+            setLoading(true);
+            try {
+              const result = await loginWithGoogle();
+              if (result.success && result.user?.displayName) {
+                toast.success("Welcome " + result.user.displayName);
+                
+                // Check if onboarding is needed
+                if (result.user.onboardingCompleted === false) {
+                  // Redirect to onboarding page
+                  router.push('/onboarding');
+                } else {
+                  // Redirect to dashboard if onboarding is completed
+                  router.push('/dashboard');
+                }
+              } else {
+                toast.error(result.error || "Login failed");
+              }
+            } catch (error) {
+              console.error("Google login error:", error);
+              toast.error("An error occurred during Google login");
+            } finally {
+              setLoading(false);
             }
           }}
           className={`bg-blue-500 text-white w-full py-2 rounded-md hover:bg-blue-600 transition cursor-pointer ${
@@ -149,8 +166,15 @@ export default function SignUpPage() {
               ? "opacity-50 cursor-not-allowed flex items-center justify-center"
               : ""
           }`}
+          disabled={loading}
         >
-          Sign up with Google
+          {loading ? (
+            <>
+              <Loader2 className="animate-spin h-6 w-6" />
+            </>
+          ) : (
+            "Sign up with Google"
+          )}
         </button>
         <Link
           href="/login"

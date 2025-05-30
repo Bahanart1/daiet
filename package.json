@@ -12,6 +12,8 @@
     "@auth/firebase-adapter": "^2.9.0",
     "@headlessui/react": "^2.2.2",
     "@heroicons/react": "^2.2.0",
+    "@radix-ui/react-label": "^2.1.7",
+    "@radix-ui/react-slot": "^1.2.3",
     "@types/jsonwebtoken": "^9.0.9",
     "@vercel/analytics": "^1.5.0",
     "ai": "^4.3.16",

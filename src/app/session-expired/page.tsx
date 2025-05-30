@@ -14,14 +14,10 @@ export default function SessionExpiredPage() {
       try {
         // Firebase'den çıkış yap
         await signOut(auth);
-
-        // Token'i sil
         Cookies.remove("authToken", { path: "/" });
-
-        // 3 saniye sonra giriş sayfasına yönlendir
         setTimeout(() => {
           router.push("/login");
-        }, 3000);
+        }, 2000);
       } catch (error) {
         console.error("Oturum kapatma hatası:", error);
         router.push("/login");

@@ -33,9 +33,7 @@ export async function GET(req: NextRequest) {
     }
 
     const userData = userDoc.data() || {};
-    
-    // Return user data including calorie goal if it exists
-    return NextResponse.json({
+      return NextResponse.json({
       success: true,
       data: {
         email: userData.email,

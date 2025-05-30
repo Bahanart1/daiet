@@ -1,20 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
-import { User, Calendar, Home } from "lucide-react";
+import { User, Bot, Home } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 export default function DashboardNavbar() {
   const pathname = usePathname();
-  // Initialize activeTab based on current path
   const [activeTab, setActiveTab] = useState(
     pathname === "/dashboard" ? "" : pathname.split("/")[2] || ""
   );
 
   const navItems = [
-    { id: "", label: "Discover", icon: Calendar, href: "/dashboard" },
-    { id: "chatbot", label: "dAIet", icon: Home, href: "/dashboard/chatbot" },
+    { id: "", label: "Discover", icon: Home, href: "/dashboard" },
+    { id: "chatbot", label: "dAIet", icon: Bot, href: "/dashboard/chatbot" },
     { id: "profile", label: "Profile", icon: User, href: "/dashboard/profile" },
   ];
   return (
